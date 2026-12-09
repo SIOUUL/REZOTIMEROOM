@@ -508,6 +508,9 @@
             <button class="btn" id="saveNameBtn" type="button">Enregistrer le pseudo</button>
           </div>
           <p class="muted small" style="margin-top:8px" id="profileEmail"></p>
+          <p class="muted small" style="margin-top:4px">🔗 Profil lié à ton compte</p>
+          <p class="muted small" style="margin-top:8px;display:none" id="profilePrompt"></p>
+          <div class="feedback" id="nameFeedback" aria-live="polite"></div>
         </div>
       </div>
       <div class="grid g3" id="profileKpis" style="margin-top:18px"></div>
@@ -618,6 +621,7 @@ function findExercise(name){
 /* ---------- État ---------- */
 var currentUser = null;
 var myUsername = "Moi";
+var hasSavedUsername = false; /* vrai quand un pseudo est bien enregistré dans profiles */
 var selectedDate = todayStr();
 var selectedVals = {steps:0, pushups:0, squats:0, abs:0, running_km:0, sessions:0};
 var selectedRowId = null;
@@ -802,6 +806,16 @@ function renderProfile(){
   $("helloName").textContent=myUsername;
   if(document.activeElement!==$("nameInput")) $("nameInput").value=myUsername;
   $("profileEmail").textContent=currentUser ? ("Connecté : "+currentUser.email) : "";
+  var prompt=$("profilePrompt");
+  if(prompt){
+    if(currentUser && !hasSavedUsername){
+      prompt.style.display="block";
+      prompt.textContent="Choisis ton pseudo une fois, il sera enregistré sur ton compte et retrouvé sur téléphone et PC.";
+    }else{
+      prompt.style.display="none";
+      prompt.textContent="";
+    }
+  }
   var s=myStats();
   var cards=[
     ["🚶", fmt(s.totals.steps), "Pas au total"],
@@ -1252,13 +1266,34 @@ async function loadMyData(){
   loadSelectedDay();
 }
 async function loadProfile(){
-  var res=await supabaseClient.from("profiles").select("*").eq("id", currentUser.id).maybeSingle();
-  if(res.error) throw res.error;
-  if(res.data && res.data.username){ myUsername=res.data.username; return; }
-  var fallback=(currentUser.user_metadata && currentUser.user_metadata.username) || (currentUser.email||"Moi").split("@")[0];
-  myUsername=fallback;
-  var ins=await supabaseClient.from("profiles").upsert({id:currentUser.id, username:myUsername}, {onConflict:"id"});
-  if(ins.error) throw ins.error;
+  /* Ne doit jamais bloquer la connexion : un profil manquant, un pseudo
+     vide ou une erreur Supabase ne doit pas empêcher Stats, Quêtes et
+     Profil de s'afficher. */
+  var fallback=(((currentUser.user_metadata && currentUser.user_metadata.username) || (currentUser.email||"Moi").split("@")[0] || "Moi").trim() || "Moi");
+  try{
+    var res=await supabaseClient.from("profiles").select("*").eq("id", currentUser.id).maybeSingle();
+    if(res.error) throw res.error;
+    if(res.data && res.data.username && String(res.data.username).trim()){
+      myUsername=String(res.data.username).trim();
+      hasSavedUsername=true;
+      return;
+    }
+    /* Pas de ligne de profil, ou pseudo vide : on utilise le pseudo de
+       secours et on essaie de l'enregistrer sur le compte. */
+    myUsername=fallback;
+    hasSavedUsername=false;
+    try{
+      var ins=await supabaseClient.from("profiles").upsert({id:currentUser.id, username:myUsername}, {onConflict:"id"});
+      if(ins.error) throw ins.error;
+      hasSavedUsername=true;
+    }catch(upErr){
+      console.warn("Profil non enregistré dans Supabase, pseudo temporaire utilisé :", upErr);
+    }
+  }catch(err){
+    console.warn("Profil non chargé, pseudo temporaire utilisé :", err);
+    myUsername=fallback;
+    hasSavedUsername=false;
+  }
 }
 async function loadFriendsData(){
   var res=await supabaseClient.from("profiles").select("id, username").order("username", {ascending:true});
@@ -1304,18 +1339,28 @@ async function loadCustomQuests(){
   customQuests=res.data||[];
 }
 async function loadAllAfterLogin(){
-  try{
-    await loadProfile();
-    await loadMyData();
-    await loadFriendsData();
-    await loadGroupsData();
-    await loadExLogs();
-    await loadCustomQuests();
-    renderAll();
-    $("authLoading").textContent="";
-  }catch(err){
-    show($("authError"), friendlyError(err));
-    $("authLoading").textContent="";
+  /* Chaque partie se charge indépendamment : un échec (profil, amis,
+     groupes…) ne bloque plus les autres ni l'affichage de l'app. */
+  var failed=[];
+  var steps=[
+    ["le profil", loadProfile],
+    ["tes données", loadMyData],
+    ["tes amis", loadFriendsData],
+    ["tes groupes", loadGroupsData],
+    ["tes exercices", loadExLogs],
+    ["tes objectifs", loadCustomQuests]
+  ];
+  for(var i=0;i<steps.length;i++){
+    try{ await steps[i][1](); }
+    catch(err){ console.warn("Chargement impossible ("+steps[i][0]+") :", err); failed.push(steps[i][0]); }
+  }
+  try{ renderAll(); }
+  catch(err){ console.warn("Affichage impossible :", err); }
+  $("authLoading").textContent="";
+  if(failed.length){
+    show($("authError"), "⚠️ Certaines données n'ont pas pu se charger ("+failed.join(", ")+"). Le reste de l'app fonctionne, réessaie plus tard ou vérifie ta connexion.");
+  }else{
+    hide($("authError"));
   }
 }
 function showApp(){
@@ -1386,11 +1431,16 @@ $("authForm").addEventListener("submit", async function(ev){
       myUsername=username;
       var ins=await supabaseClient.from("profiles").upsert({id:currentUser.id, username:username}, {onConflict:"id"});
       if(ins.error) throw ins.error;
+      hasSavedUsername=true;
       show($("authOk"), "✅ Compte créé, bienvenue "+username+" !");
     }else{
       result=await supabaseClient.auth.signInWithPassword({ email:email, password:password });
       if(result.error) throw result.error;
       currentUser=result.data.user;
+      /* Compte créé avant ce correctif ou ligne de profil manquante :
+         on (re)crée le profil lié au compte dès la connexion, sans
+         que l'utilisateur ait à retaper son pseudo. */
+      await loadProfile();
     }
     showApp();
     await loadAllAfterLogin();
@@ -1442,7 +1492,7 @@ $("resetForm").addEventListener("submit", async function(ev){
 
 async function signOut(){
   await supabaseClient.auth.signOut();
-  currentUser=null; allRows=[]; exLogs=[]; friends=[]; friendships=[]; myGroups=[]; groupMembers=[]; customQuests=[]; selectedRowId=null;
+  currentUser=null; hasSavedUsername=false; allRows=[]; exLogs=[]; friends=[]; friendships=[]; myGroups=[]; groupMembers=[]; customQuests=[]; selectedRowId=null;
   selectedDate=todayStr();
   selectedVals={steps:0,pushups:0,squats:0,abs:0,running_km:0,sessions:0};
   showAuth();
@@ -1532,8 +1582,11 @@ $("saveNameBtn").addEventListener("click", async function(){
     var res=await supabaseClient.from("profiles").upsert({id:currentUser.id, username:name}, {onConflict:"id"});
     if(res.error) throw res.error;
     myUsername=name;
-    await loadFriendsData();
+    hasSavedUsername=true;
+    try{ await loadFriendsData(); }catch(e){ console.warn("Amis non rechargés :", e); }
     renderAll();
+    var fb=$("nameFeedback");
+    if(fb){ fb.textContent="✅ Pseudo enregistré sur ton compte."; fb.className="feedback"; }
   }catch(err){ alert(friendlyError(err)); }
   finally{ btn.disabled=false; btn.textContent="Enregistrer le pseudo"; }
 });
