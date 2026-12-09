@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>REZOTIMEROOM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --bg:#f4f6f5; --card:#ffffff; --card2:#eef3f1; --text:#101613; --muted:#5d6b64;
+    --line:#dde5e1; --accent:#0e7a5f; --accent-soft:#dff2ea; --accent-text:#0a5c48;
+    --orange:#e85d2a; --orange-soft:#fdeadd; --blue:#2563eb; --blue-soft:#e3ebfd;
+    --purple:#7c3aed; --purple-soft:#efe7fd; --pink:#db2777; --pink-soft:#fbe3ef;
+    --gold:#b8860b; --gold-soft:#faf0d2; --danger:#c62828; --danger-soft:#fde8e8;
+    --ok:#0e7a5f; --shadow:0 1px 3px rgba(16,22,19,.06);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1210; --card:#171d1a; --card2:#1f2723; --text:#eef3f0; --muted:#9db0a6;
+      --line:#2a352f; --accent:#2fbf94; --accent-soft:#14352a; --accent-text:#7fe3c3;
+      --orange:#ff8a5c; --orange-soft:#3d2417; --blue:#7aa5ff; --blue-soft:#1d2c52;
+      --purple:#b79cff; --purple-soft:#2e2054; --pink:#ff8ac2; --pink-soft:#47203a;
+      --gold:#e8c35a; --gold-soft:#3d3413; --danger:#ff8a80; --danger-soft:#471d1d;
+      --ok:#2fbf94; --shadow:0 1px 3px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);padding-bottom:48px}
+  button,[role="button"],select,input,textarea{font:inherit;min-height:44px}
+  button{cursor:pointer}
+  .wrap{max-width:1060px;margin:0 auto;padding:20px 16px 48px}
+  h1{font-size:clamp(26px,5vw,38px);line-height:1.08;margin:0;letter-spacing:-.02em;font-weight:800}
+  h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+  h3{font-size:15px;margin:0}
+  p{margin:0}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .hero{padding:10px 2px 18px}
+  .hero p{margin-top:8px;max-width:56ch;line-height:1.55}
+  .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;position:sticky;top:10px;z-index:20;box-shadow:var(--shadow);overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:1 0 auto;border:0;background:transparent;color:var(--muted);font-weight:700;font-size:14px;border-radius:999px;padding:10px 14px;min-height:44px;white-space:nowrap}
+  .tab[aria-selected="true"]{background:var(--accent);color:#fff}
+  @media(max-width:640px){.tabs{display:grid;grid-template-columns:1fr 1fr;border-radius:18px}.tab{white-space:normal}}
+  @media (prefers-color-scheme: dark){.tab[aria-selected="true"]{color:#06231a}}
+  .view{display:none;padding-top:20px}
+  .view.active{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .grid{display:grid;gap:12px}
+  .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:760px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:420px){.g2{grid-template-columns:1fr 1fr}}
+  .kpi .num{font-size:clamp(22px,4vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  .kpi .lab{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:3px}
+  .kpi .sub{font-size:12px;color:var(--muted);margin-top:5px}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:1px}
+  .sec{margin-top:22px}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  label{font-size:13px;font-weight:700;display:block;margin-bottom:6px}
+  input[type="text"],input[type="email"],input[type="password"],input[type="number"],input[type="date"],select,textarea{
+    width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);padding:10px 12px;font-size:15px}
+  textarea{line-height:1.45;resize:vertical;word-break:break-all}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  .form-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:10px;align-items:end}
+  @media(max-width:760px){.form-grid{grid-template-columns:1fr 1fr}.form-grid .full{grid-column:1/-1}}
+  .btn{border:0;border-radius:12px;padding:11px 18px;font-weight:800;font-size:14.5px;background:var(--accent);color:#fff;min-height:46px}
+  @media (prefers-color-scheme: dark){.btn{color:#06231a}}
+  .btn.secondary{background:var(--card2);color:var(--text)}
+  .btn.ghost{background:transparent;color:var(--accent-text);border:1.5px solid var(--line)}
+  .btn.danger{background:var(--danger-soft);color:var(--danger)}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .btn:active{transform:scale(.98)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .chip{border:1.5px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700;min-height:40px}
+  .chip:active{background:var(--accent-soft)}
+  .entry{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .entry:last-child{border-bottom:0}
+  .entry .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;flex:none}
+  .entry .grow{flex:1;min-width:0}
+  .profile-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .avatar{width:68px;height:68px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:800;flex:none}
+  @media (prefers-color-scheme: dark){.avatar{color:#06231a}}
+  .codebox{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:var(--card2);border:1.5px dashed var(--line)}
+  .feedback{font-size:13.5px;font-weight:700;color:var(--ok);min-height:20px;margin-top:8px}
+  .feedback.err{color:var(--danger)}
+  .alert{display:none;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;line-height:1.5;margin-top:12px}
+  .alert.show{display:block}
+  .alert.error{background:var(--danger-soft);color:var(--danger)}
+  .alert.ok{background:var(--accent-soft);color:var(--accent-text)}
+  .cmp-wrap{display:grid;gap:10px}
+  .cmp-row{display:grid;grid-template-columns:1.25fr 1fr 1fr .9fr;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+  .cmp-row.head{background:transparent;border:0;padding:2px 15px;box-shadow:none}
+  .cmp-row .stat{font-weight:700;font-size:14px}
+  .cmp-row .val{font-weight:800;font-size:16px}
+  .cmp-row .val.dim{font-weight:600;color:var(--muted)}
+  .win{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;margin-left:7px;vertical-align:2px}
+  .win.me{background:var(--accent-soft);color:var(--accent-text)}
+  .win.friend{background:var(--orange-soft);color:var(--orange)}
+  .win.eq{background:var(--card2);color:var(--muted)}
+  .gap{font-size:13px;color:var(--muted);font-weight:600}
+  .gap b{color:var(--text)}
+  @media(max-width:640px){
+    .cmp-row{grid-template-columns:1fr 1fr;row-gap:6px}
+    .cmp-row.head{display:none}
+    .cmp-row .stat{grid-column:1/-1}
+    .cmp-row .gapcell{grid-column:1/-1}
+  }
+  .score{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
+  .score .side{flex:1;min-width:130px;text-align:center;border-radius:14px;padding:16px 10px}
+  .score .big{font-size:36px;font-weight:800;line-height:1}
+  .bar-row{margin-bottom:14px}
+  .bar-row .bar-lab{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:6px;gap:8px}
+  .bar-track{height:12px;border-radius:999px;background:var(--card2);overflow:hidden;margin-bottom:5px}
+  .bar-fill{height:100%;border-radius:999px;transition:width .4s ease}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;font-weight:700;margin-bottom:14px}
+  table.mini{width:100%;border-collapse:collapse;font-size:14px}
+  table.mini th,table.mini td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}
+  table.mini th:first-child,table.mini td:first-child{text-align:left}
+  table.mini tr:last-child td{border-bottom:0}
+  .rec{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+  .rec:last-child{border-bottom:0}
+  .rec b{font-weight:800;white-space:nowrap}
+  .empty{padding:26px 16px;text-align:center;color:var(--muted);line-height:1.6}
+  footer{margin-top:34px;text-align:center}
+  .auth-box{max-width:460px;margin:40px auto 0}
+  .auth-toggle{display:flex;gap:8px;margin-bottom:16px}
+  .auth-toggle button{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:12px;padding:10px;font-weight:800}
+  .auth-toggle button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .field{margin-bottom:12px}
+  .friend{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--text)}
+  .friend:hover{border-color:var(--accent)}
+  .friend .avatar{width:44px;height:44px;font-size:18px}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ AUTH ============ -->
+  <div id="authView">
+    <header class="hero" style="text-align:center">
+      <h1>🏃 REZOTIMEROOM</h1>
+      <p class="muted" style="margin:8px auto 0">Suivi sport entre amis, avec un vrai compte. Tes stats te suivent sur ton téléphone et ton PC.</p>
+    </header>
+    <div class="card auth-box">
+      <div class="auth-toggle">
+        <button type="button" id="tabSignin" class="on">Connexion</button>
+        <button type="button" id="tabSignup">Créer un compte</button>
+      </div>
+      <form id="authForm">
+        <div class="field" id="usernameField" style="display:none">
+          <label for="authUsername">Ton prénom ou pseudo</label>
+          <input type="text" id="authUsername" maxlength="24" autocomplete="nickname" placeholder="Ex. Louis">
+        </div>
+        <div class="field">
+          <label for="authEmail">E-mail</label>
+          <input type="email" id="authEmail" required autocomplete="email" placeholder="ton@email.fr">
+        </div>
+        <div class="field">
+          <label for="authPassword">Mot de passe</label>
+          <input type="password" id="authPassword" required autocomplete="current-password" minlength="6" placeholder="6 caractères minimum">
+        </div>
+        <button class="btn" id="authSubmit" type="submit" style="width:100%">Se connecter</button>
+      </form>
+      <div class="alert error" id="authError" role="alert"></div>
+      <div class="alert ok" id="authOk" role="status"></div>
+      <p class="muted small" style="margin-top:14px;line-height:1.55">Tes stats sont sauvegardées sur ton compte Supabase. Connecte-toi avec le même compte sur ton téléphone et ton PC pour retrouver les mêmes données.</p>
+    </div>
+    <p class="muted small" style="text-align:center;margin-top:16px" id="authLoading">Chargement…</p>
+  </div>
+
+  <!-- ============ APP ============ -->
+  <div id="appView" style="display:none">
+  <header class="hero">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+      <div>
+        <h1>🏃 REZOTIMEROOM</h1>
+        <p class="muted">Salut <strong id="helloName">—</strong> 👋 Note tes pas, pompes, squats, courses et séances en quelques secondes. Tes stats sont synchronisées avec ton compte.</p>
+      </div>
+      <button class="btn ghost" id="signOutBtn" type="button">Se déconnecter</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Navigation principale">
+    <button class="tab" role="tab" aria-selected="true" data-view="today">Saisie</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="stats">Stats</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="comparer">Comparer</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="profil">Profil</button>
+  </nav>
+
+  <!-- ============ SAISIE ============ -->
+  <section class="view active" id="view-today">
+    <div class="grid g4" id="todayKpis"></div>
+    <div class="card sec">
+      <h2>Ajouter une activité — aujourd'hui</h2>
+      <p class="muted small" style="margin-bottom:14px">Choisis l'exercice, la quantité, puis appuie sur Enregistrer. Les boutons + ajoutent directement à aujourd'hui.</p>
+      <form id="addForm">
+        <div class="form-grid">
+          <div>
+            <label for="fType">Exercice</label>
+            <select id="fType">
+              <option value="steps">🚶 Pas</option>
+              <option value="pushups">💪 Pompes</option>
+              <option value="squats">🦵 Squats</option>
+              <option value="abs">🔥 Abdos</option>
+              <option value="running_km">🏃 Course (km)</option>
+              <option value="sessions">🏋️ Séance de sport</option>
+            </select>
+          </div>
+          <div>
+            <label for="fValue">Quantité</label>
+            <input type="number" id="fValue" min="0" step="any" placeholder="Ex. 20" required>
+          </div>
+          <div>
+            <label for="fDate">Date</label>
+            <input type="date" id="fDate">
+          </div>
+          <button class="btn full" type="submit">＋ Ajouter</button>
+        </div>
+      </form>
+      <div class="chips" aria-label="Ajouts rapides">
+        <button class="chip" data-quick="pushups:10" type="button">+10 pompes</button>
+        <button class="chip" data-quick="pushups:20" type="button">+20 pompes</button>
+        <button class="chip" data-quick="squats:20" type="button">+20 squats</button>
+        <button class="chip" data-quick="abs:20" type="button">+20 abdos</button>
+        <button class="chip" data-quick="steps:1000" type="button">+1 000 pas</button>
+        <button class="chip" data-quick="steps:5000" type="button">+5 000 pas</button>
+        <button class="chip" data-quick="running_km:5" type="button">+5 km</button>
+        <button class="chip" data-quick="sessions:1" type="button">+1 séance</button>
+      </div>
+      <div class="feedback" id="addFeedback" aria-live="polite"></div>
+      <div style="margin-top:14px">
+        <button class="btn" id="saveTodayBtn" type="button" style="width:100%">💾 Enregistrer aujourd'hui dans Supabase</button>
+        <p class="muted small" style="margin-top:8px" id="saveState">Modifications non enregistrées : appuie sur Enregistrer pour synchroniser.</p>
+      </div>
+    </div>
+    <div class="card sec">
+      <div class="sec-head" style="margin-bottom:2px"><h2>Historique récent</h2><span class="muted small" id="histCount"></span></div>
+      <div id="history"></div>
+    </div>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section class="view" id="view-stats">
+    <div class="grid g4" id="statsTotals"></div>
+    <div class="sec">
+      <div class="sec-head"><h2>Pas des 7 derniers jours</h2><span class="muted small" id="weekAvg"></span></div>
+      <div class="card" id="weekChart"></div>
+    </div>
+    <div class="grid g2 sec">
+      <div class="card">
+        <h2 style="margin-bottom:8px">📊 Moyennes &amp; régularité</h2>
+        <div id="avgList"></div>
+      </div>
+      <div class="card">
+        <h2 style="margin-bottom:8px">🏆 Records personnels</h2>
+        <div id="recordList"></div>
+      </div>
+    </div>
+    <div class="card sec">
+      <h2>Détail par jour — 7 derniers jours</h2>
+      <div style="overflow-x:auto">
+      <table class="mini" id="dayTable">
+        <thead><tr><th>Jour</th><th>Pas</th><th>Pompes</th><th>Squats</th><th>Abdos</th><th>Course</th><th>Séances</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      </div>
+    </div>
+    <div class="card sec">
+      <h2>Répartition des répétitions</h2>
+      <p class="muted small" style="margin-bottom:12px">Part de chaque exercice dans ton total de répétitions (pompes + squats + abdos).</p>
+      <div id="repartChart"></div>
+    </div>
+  </section>
+
+  <!-- ============ COMPARER ============ -->
+  <section class="view" id="view-comparer">
+    <div class="card">
+      <h2>Comparer avec un ami</h2>
+      <p class="muted" style="line-height:1.55;margin-bottom:14px">Choisis un ami dans la liste : ses stats sont chargées depuis Supabase et la comparaison s'affiche aussitôt. Tu peux aussi coller un code de partage ci-dessous.</p>
+      <div class="grid" id="friendsList" style="margin-bottom:6px"></div>
+      <p class="muted small" id="friendsCount"></p>
+    </div>
+    <div class="card sec">
+      <h2>Ou avec un code de partage</h2>
+      <p class="muted" style="line-height:1.55;margin-bottom:14px">Colle ici le code de partage d'un ami : l'app le décode et affiche instantanément la comparaison avec tes stats actuelles.</p>
+      <label for="friendCode">Code de ton ami</label>
+      <textarea id="friendCode" rows="4" placeholder="Colle le code ici — il commence par SPORT1."></textarea>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn" id="compareBtn" type="button">⚔️ Comparer</button>
+        <button class="btn secondary" id="demoBtn" type="button">Essayer avec un code d'exemple</button>
+        <button class="btn ghost" id="clearCmpBtn" type="button">Effacer</button>
+      </div>
+      <div class="alert error" id="cmpError" role="alert"></div>
+      <div class="alert ok" id="cmpOk" role="status"></div>
+    </div>
+    <div id="cmpResult"></div>
+  </section>
+
+  <!-- ============ PROFIL ============ -->
+  <section class="view" id="view-profil">
+    <div class="card">
+      <div class="profile-head">
+        <div class="avatar" id="avatar">R</div>
+        <div style="flex:1;min-width:200px">
+          <label for="nameInput">Ton prénom ou pseudo</label>
+          <input type="text" id="nameInput" maxlength="24" autocomplete="off">
+          <p class="muted small" style="margin-top:6px">Ce nom apparaît dans la liste des amis et dans ton code de partage.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+            <button class="btn" id="saveNameBtn" type="button">Enregistrer le pseudo</button>
+          </div>
+          <p class="muted small" style="margin-top:8px" id="profileEmail"></p>
+        </div>
+      </div>
+      <div class="grid g3" id="profileKpis" style="margin-top:18px"></div>
+    </div>
+    <div class="card sec" style="border:2px solid var(--accent)">
+      <h2>🔑 Mon code de partage</h2>
+      <p class="muted" style="line-height:1.55;margin-bottom:6px">Ce code unique résume <strong>toutes tes stats</strong> : pas, pompes, squats, abdos, course, séances, totaux, moyennes par jour, records et séries. Envoie-le à tes amis — ils le collent dans l'onglet <strong>Comparer</strong> pour voir le face-à-face.</p>
+      <p class="small muted" id="codeDate" style="margin-bottom:10px"></p>
+      <label for="myCode">Ton code</label>
+      <textarea id="myCode" class="codebox" rows="4" readonly></textarea>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn" id="copyBtn" type="button">📋 Copier mon code</button>
+        <button class="btn ghost" id="goCompareBtn" type="button">Aller comparer →</button>
+      </div>
+      <div class="feedback" id="copyFeedback" aria-live="polite"></div>
+      <p class="muted small" style="margin-top:6px">Le code se met à jour automatiquement dès que tu enregistres une activité. Il contient uniquement tes stats sportives et ton prénom — aucune autre info.</p>
+    </div>
+    <div class="card sec">
+      <h2>Compte</h2>
+      <p class="muted" style="line-height:1.55">Connecté avec ton compte REZOTIMEROOM. Tes données sont synchronisées entre ton téléphone et ton PC.</p>
+      <div style="margin-top:12px"><button class="btn danger" id="signOutBtn2" type="button">Se déconnecter</button></div>
+    </div>
+  </section>
+
+  <footer class="muted small">REZOTIMEROOM — tes données sont sauvegardées dans Supabase avec ton compte. Même compte = mêmes stats, sur téléphone et sur PC.</footer>
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+/* ---------- Supabase (clé publishable uniquement, jamais de clé secrète) ---------- */
+var SUPABASE_URL = "https://xudmtmkvihksknhrvfsw.supabase.co";
+var SUPABASE_KEY = "sb_publishable_-0-_hQ42bKESRwNd67K9cA_uSc2oTyO";
+var supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* ---------- Constantes ---------- */
+var META = {
+  steps:     {label:"Pas",     unit:"pas", icon:"🚶", color:"var(--blue)",   soft:"var(--blue-soft)",   step:1},
+  pushups:   {label:"Pompes",  unit:"",    icon:"💪", color:"var(--orange)", soft:"var(--orange-soft)", step:1},
+  squats:    {label:"Squats",  unit:"",    icon:"🦵", color:"var(--purple)", soft:"var(--purple-soft)", step:1},
+  abs:       {label:"Abdos",   unit:"",    icon:"🔥", color:"var(--pink)",   soft:"var(--pink-soft)",   step:1},
+  running_km:{label:"Course",  unit:"km",  icon:"🏃", color:"var(--accent)", soft:"var(--accent-soft)", step:0.1},
+  sessions:  {label:"Séances", unit:"",    icon:"🏋️", color:"var(--gold)",   soft:"var(--gold-soft)",   step:1}
+};
+var KEYS = Object.keys(META);
+var COLS = ["steps","pushups","squats","abs","running_km","sessions"];
+
+/* ---------- État ---------- */
+var currentUser = null;
+var myUsername = "Moi";
+var todayVals = {steps:0, pushups:0, squats:0, abs:0, running_km:0, sessions:0};
+var todayRowId = null;
+var allRows = []; /* lignes daily_stats de l'utilisateur, triées par date desc */
+var friends = [];
+var dirty = false;
+var codeGeneratedAt = null;
+var authMode = "signin";
+
+function dstr(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function todayStr(){ return dstr(new Date()); }
+function addDays(base, n){ var d=new Date(base); d.setDate(d.getDate()+n); return d; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function fmt(n, dec){
+  if(dec){ return Number(n||0).toLocaleString("fr-FR",{minimumFractionDigits:1, maximumFractionDigits:1}); }
+  return Math.round(n||0).toLocaleString("fr-FR");
+}
+function fmtVal(key, v){ return key==="running_km" ? fmt(v,true)+" km" : fmt(v); }
+function fmtDateFr(s){
+  if(!s) return "—";
+  var d=new Date(s+"T12:00:00");
+  return d.toLocaleDateString("fr-FR",{weekday:"short", day:"numeric", month:"short"});
+}
+function $(id){ return document.getElementById(id); }
+function show(el, msg){ el.textContent = msg; el.classList.add("show"); }
+function hide(el){ el.classList.remove("show"); el.textContent=""; }
+
+function friendlyError(err){
+  if(!err) return "Une erreur est survenue. Réessaie.";
+  var m = (err.message||"").toLowerCase();
+  if(m.indexOf("invalid login credentials")!==-1 || m.indexOf("invalid email or password")!==-1) return "E-mail ou mot de passe incorrect. Vérifie et réessaie.";
+  if(m.indexOf("user already registered")!==-1 || m.indexOf("already registered")!==-1) return "Cet e-mail est déjà utilisé. Essaie de te connecter.";
+  if(m.indexOf("password")!==-1 && m.indexOf("6")!==-1) return "Le mot de passe doit faire au moins 6 caractères.";
+  if(m.indexOf("failed to fetch")!==-1 || m.indexOf("network")!==-1 || m.indexOf("fetch")!==-1) return "Problème de connexion. Vérifie ta connexion internet et réessaie.";
+  if(m.indexOf("row-level security")!==-1 || m.indexOf("violates row-level")!==-1) return "Accès refusé par les règles de sécurité (RLS). Vérifie que tu es bien connecté et que les règles Supabase sont en place.";
+  if(m.indexOf("duplicate key")!==-1) return "Cette journée existe déjà, elle va être mise à jour.";
+  return err.message || "Une erreur est survenue. Réessaie.";
+}
+
+/* ---------- Stats calculées depuis les lignes daily_stats ---------- */
+function rowTotal(r){ return (r.steps||0)+(r.pushups||0)+(r.squats||0)+(r.abs||0)+(r.sessions||0); }
+function isActive(r){ return rowTotal(r)>0 || (r.running_km||0)>0; }
+function computeStats(rows){
+  var totals={steps:0,pushups:0,squats:0,abs:0,running_km:0,sessions:0}, perDay={}, i, k;
+  rows.forEach(function(r){
+    COLS.forEach(function(c){ totals[c]+= Number(r[c]||0); });
+    perDay[r.entry_date]=r;
+  });
+  var days = Object.keys(perDay).sort().filter(function(d){ return isActive(perDay[d]); });
+  var activeDays = days.length;
+  var averages={}; COLS.forEach(function(c){ averages[c]= activeDays? totals[c]/activeDays : 0; });
+  var records={};
+  COLS.forEach(function(c){
+    var best=0, bestDate=null;
+    days.forEach(function(d){ var v=Number(perDay[d][c]||0); if(v>best){best=v;bestDate=d;} });
+    records[c]={value:best, date:bestDate};
+  });
+  var bestStreak=0;
+  for(i=0;i<days.length;i++){ var run=1; for(var j=i;j>0;j--){ if((new Date(days[j])-new Date(days[j-1]))/86400000===1) run++; else break; } if(run>bestStreak) bestStreak=run; }
+  var currentStreak=0;
+  if(days.length){
+    var diff=(new Date(todayStr())-new Date(days[days.length-1]))/86400000;
+    if(diff<=1){
+      currentStreak=1;
+      for(var j=days.length-1;j>0;j--){ if((new Date(days[j])-new Date(days[j-1]))/86400000===1) currentStreak++; else break; }
+    }
+  }
+  var totalReps = totals.pushups+totals.squats+totals.abs;
+  return { totals:totals, averages:averages, records:records, activeDays:activeDays,
+           currentStreak:currentStreak, bestStreak:bestStreak, totalReps:totalReps, perDay:perDay, days:days };
+}
+function myStats(){ return computeStats(allRows); }
+
+/* ---------- Code de partage SPORT1. (compatibilité avec l'ancienne app) ---------- */
+function buildPayload(){
+  var s=myStats();
+  var rec={}, avg={}, tot={};
+  COLS.forEach(function(k){ rec[k]=Math.round(s.records[k].value*10)/10; avg[k]=Math.round(s.averages[k]*10)/10; tot[k]=Math.round(s.totals[k]*10)/10; });
+  return { v:1, app:"suivi-sport-amis", name:myUsername, generatedAt:new Date().toISOString(),
+           totals:tot, averages:avg, records:rec, activeDays:s.activeDays,
+           currentStreak:s.currentStreak, bestStreak:s.bestStreak, totalReps:s.totalReps };
+}
+function encodeCode(payload){
+  var json=JSON.stringify(payload);
+  var b64=btoa(unescape(encodeURIComponent(json))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  return "SPORT1."+b64;
+}
+function decodeCode(raw){
+  if(!raw || !raw.trim()) throw new Error("Le champ est vide : colle d'abord le code de ton ami.");
+  var code=raw.trim().replace(/\s+/g,"");
+  if(code.indexOf("SPORT1.")!==0) throw new Error("Ce code ne commence pas par « SPORT1. » : ce n'est pas un code de cette app. Vérifie que tu as copié le code en entier.");
+  var b64=code.slice(7).replace(/-/g,"+").replace(/_/g,"/");
+  while(b64.length%4) b64+="=";
+  var json;
+  try{ json=decodeURIComponent(escape(atob(b64))); }catch(e){ throw new Error("Code illisible : il semble tronqué ou modifié. Demande à ton ami de te le recopier en entier."); }
+  var p;
+  try{ p=JSON.parse(json); }catch(e){ throw new Error("Code illisible : son contenu n'est pas valide. Demande à ton ami de te le recopier en entier."); }
+  if(!p || p.app!=="suivi-sport-amis" || p.v!==1 || !p.totals || !p.averages || !p.records)
+    throw new Error("Ce code ne contient pas de stats valides pour cette app.");
+  COLS.forEach(function(k){
+    if(typeof p.totals[k]!=="number" || typeof p.averages[k]!=="number" || typeof p.records[k]!=="number")
+      throw new Error("Ce code est incomplet : il manque des stats. Demande à ton ami de régénérer son code.");
+  });
+  if(typeof p.name!=="string" || !p.name) p.name="Ami";
+  ["activeDays","currentStreak","bestStreak","totalReps"].forEach(function(k){ if(typeof p[k]!=="number") p[k]=0; });
+  return p;
+}
+function refreshCode(){
+  codeGeneratedAt=new Date();
+  $("myCode").value=encodeCode(buildPayload());
+  $("codeDate").textContent="Code généré le "+
+    codeGeneratedAt.toLocaleDateString("fr-FR",{weekday:"long", day:"numeric", month:"long"})+" à "+
+    codeGeneratedAt.toLocaleTimeString("fr-FR",{hour:"2-digit", minute:"2-digit"})+
+    " — il reflète tes stats à cet instant.";
+}
+function demoCode(){
+  var payload={ v:1, app:"suivi-sport-amis", name:"Hugo (exemple)", generatedAt:new Date().toISOString(),
+    totals:{steps:58900, pushups:310, squats:260, abs:180, running_km:24.5, sessions:6},
+    averages:{steps:8414, pushups:44, squats:37, abs:26, running_km:3.5, sessions:0.9},
+    records:{steps:14200, pushups:80, squats:70, abs:50, running_km:8.2, sessions:2},
+    activeDays:7, currentStreak:3, bestStreak:5, totalReps:750 };
+  return encodeCode(payload);
+}
+
+/* ---------- Rendu ---------- */
+function setDirty(v){
+  dirty=v;
+  $("saveState").textContent = v ? "Modifications non enregistrées : appuie sur Enregistrer pour synchroniser." : "✅ Tout est enregistré et synchronisé.";
+}
+function renderToday(){
+  var html="";
+  COLS.forEach(function(k){
+    html+='<div class="card kpi"><div class="num"><span class="dot" style="background:'+META[k].color+'"></span>'+fmtVal(k,todayVals[k])+'</div><div class="lab">'+META[k].label+" aujourd'hui</div></div>";
+  });
+  $("todayKpis").innerHTML=html;
+  var sorted=allRows.slice().sort(function(a,b){ return b.entry_date.localeCompare(a.entry_date); }).slice(0,7);
+  $("histCount").textContent=allRows.length+" jour"+(allRows.length>1?"s":"")+" enregistré"+(allRows.length>1?"s":"");
+  if(!sorted.length){ $("history").innerHTML='<div class="empty">Aucune activité pour le moment.<br>Ajoute ta première ci-dessus 👆</div>'; return; }
+  $("history").innerHTML=sorted.map(function(r){
+    var parts=COLS.filter(function(c){ return Number(r[c]||0)>0; }).map(function(c){ return fmtVal(c,r[c])+" "+META[c].label.toLowerCase(); }).join(" • ");
+    return '<div class="entry"><div class="ic" style="background:var(--accent-soft)">🏃</div>'+
+      '<div class="grow"><strong>'+esc(parts||"—")+'</strong><div class="muted small">'+fmtDateFr(r.entry_date)+'</div></div></div>';
+  }).join("");
+}
+function renderProfile(){
+  $("avatar").textContent=(myUsername.trim()[0]||"R").toUpperCase();
+  $("helloName").textContent=myUsername;
+  if(document.activeElement!==$("nameInput")) $("nameInput").value=myUsername;
+  $("profileEmail").textContent=currentUser ? ("Connecté : "+currentUser.email) : "";
+  var s=myStats();
+  var cards=[
+    ["🚶", fmt(s.totals.steps), "Pas au total"],
+    ["💪", fmt(s.totalReps), "Répétitions (pompes + squats + abdos)"],
+    ["🏃", fmt(s.totals.running_km,true)+" km", "Course au total"],
+    ["🏋️", fmt(s.totals.sessions), "Séances"],
+    ["📅", fmt(s.activeDays), "Jours actifs"],
+    ["🔥", fmt(s.currentStreak)+" j", "Série en cours (meilleure : "+s.bestStreak+" j)"]
+  ];
+  $("profileKpis").innerHTML=cards.map(function(c){
+    return '<div class="card kpi" style="box-shadow:none"><div class="num">'+c[0]+" "+c[1]+'</div><div class="lab">'+c[2]+'</div></div>';
+  }).join("");
+}
+function barChartSVG(labels, values, color){
+  var max=Math.max.apply(null, values.concat([1]));
+  var W=680,H=190, base=150, bw=52, gap=(W-bw*values.length)/Math.max(values.length,1);
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Graphique des pas sur 7 jours" style="display:block">';
+  values.forEach(function(v,i){
+    var h=Math.round((v/max)*(base-30)), x=Math.round(gap/2+i*(bw+gap)), y=base-h;
+    svg+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="8" fill="'+color+'"></rect>';
+    svg+='<text x="'+(x+bw/2)+'" y="'+(y-7)+'" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">'+fmt(v)+'</text>';
+    svg+='<text x="'+(x+bw/2)+'" y="'+(base+22)+'" text-anchor="middle" font-size="12" fill="currentColor" opacity=".65">'+labels[i]+'</text>';
+  });
+  svg+='<line x1="0" y1="'+base+'" x2="'+W+'" y2="'+base+'" stroke="currentColor" opacity=".15"></line></svg>';
+  return svg;
+}
+function renderStats(){
+  var s=myStats();
+  var tot=[
+    ["steps", fmt(s.totals.steps), "Pas au total", "≈ "+fmt(s.totals.steps*0.00075,true)+" km marches"],
+    ["pushups", fmt(s.totals.pushups), "Pompes", ""],
+    ["squats", fmt(s.totals.squats), "Squats", ""],
+    ["abs", fmt(s.totals.abs), "Abdos", ""],
+    ["running_km", fmt(s.totals.running_km,true)+" km", "Course", ""],
+    ["sessions", fmt(s.totals.sessions), "Séances de sport", ""],
+    ["reps", fmt(s.totalReps), "Répétitions au total", "Pompes + squats + abdos"],
+    ["jours", fmt(s.activeDays), "Jours actifs", "Série en cours : "+s.currentStreak+" j"]
+  ];
+  $("statsTotals").innerHTML=tot.map(function(c){
+    var col = META[c[0]]? META[c[0]].color : "var(--accent)";
+    return '<div class="card kpi"><div class="num"><span class="dot" style="background:'+col+'"></span>'+c[1]+'</div><div class="lab">'+c[2]+'</div>'+(c[3]?'<div class="sub">'+c[3]+'</div>':'')+'</div>';
+  }).join("");
+  var labels=[], values=[], rows="";
+  for(var i=6;i>=0;i--){
+    var d=addDays(new Date(),-i), ds=dstr(d), day=s.perDay[ds]||{};
+    labels.push(d.toLocaleDateString("fr-FR",{weekday:"short"}).replace(".",""));
+    values.push(Number(day.steps||0));
+    rows+="<tr><td><strong>"+fmtDateFr(ds)+"</strong></td>"+COLS.map(function(k){ return "<td>"+(Number(day[k]||0)?fmtVal(k,day[k]):"—")+"</td>"; }).join("")+"</tr>";
+  }
+  document.querySelector("#dayTable tbody").innerHTML=rows;
+  $("weekChart").innerHTML=barChartSVG(labels, values, "#2563eb");
+  var weekTotal=values.reduce(function(a,b){return a+b;},0);
+  $("weekAvg").textContent="Total : "+fmt(weekTotal)+" pas • Moyenne : "+fmt(weekTotal/7)+" / jour";
+  var avgRows=[
+    ["Pas par jour actif", fmt(s.averages.steps)],
+    ["Pompes par jour actif", fmt(s.averages.pushups)],
+    ["Squats par jour actif", fmt(s.averages.squats)],
+    ["Abdos par jour actif", fmt(s.averages.abs)],
+    ["Course par jour actif", fmt(s.averages.running_km,true)+" km"],
+    ["Séances par jour actif", fmt(s.averages.sessions,true)],
+    ["Jours actifs", fmt(s.activeDays)],
+    ["Série en cours", s.currentStreak+" jour"+(s.currentStreak>1?"s":"")],
+    ["Meilleure série", s.bestStreak+" jour"+(s.bestStreak>1?"s":"")]
+  ];
+  $("avgList").innerHTML=avgRows.map(function(r){ return '<div class="rec"><span class="muted">'+r[0]+'</span><b>'+r[1]+'</b></div>'; }).join("");
+  var recRows=COLS.map(function(k){
+    var r=s.records[k];
+    return '<div class="rec"><span>'+META[k].icon+" "+META[k].label+' en un jour</span><b>'+(r.value?fmtVal(k,r.value):"—")+(r.date?' <span class="muted small">('+fmtDateFr(r.date)+')</span>':'')+'</b></div>';
+  }).join("");
+  recRows+='<div class="rec"><span>🔥 Meilleure série</span><b>'+s.bestStreak+' jour'+(s.bestStreak>1?"s":"")+' d\'affilée</b></div>';
+  $("recordList").innerHTML=recRows;
+  var reps=[["pushups",s.totals.pushups],["squats",s.totals.squats],["abs",s.totals.abs]];
+  var total=Math.max(s.totalReps,1);
+  $("repartChart").innerHTML=reps.map(function(r){
+    var pct=Math.round(r[1]/total*100);
+    return '<div class="bar-row"><div class="bar-lab"><span>'+META[r[0]].icon+" "+META[r[0]].label+'</span><span>'+fmt(r[1])+" • "+pct+' %</span></div>'+
+      '<div class="bar-track"><div class="bar-fill" style="width:'+pct+'%;background:'+META[r[0]].color+'"></div></div></div>';
+  }).join("");
+}
+function renderFriends(){
+  var list=$("friendsList");
+  var others=friends.filter(function(f){ return f.id!==currentUser.id; });
+  $("friendsCount").textContent = others.length ? others.length+" ami"+(others.length>1?"s":"")+" inscrit"+(others.length>1?"s":"")+" — clique sur un ami pour comparer vos totaux." : "Aucun ami inscrit pour l'instant. Tes amis doivent créer un compte avec le même Supabase pour apparaître ici.";
+  if(!others.length){ list.innerHTML='<div class="empty">Aucun ami pour le moment.<br>Partage-leur l\u2019adresse de l\u2019app et ton code de partage.</div>'; return; }
+  list.innerHTML=others.map(function(f){
+    var initial=((f.username||"?").trim()[0]||"?").toUpperCase();
+    return '<button class="friend" type="button" data-friend="'+f.id+'"><span class="avatar">'+esc(initial)+'</span><span style="flex:1;min-width:0"><strong>'+esc(f.username||"Ami")+'</strong><br><span class="muted small">Cliquer pour comparer</span></span><span>⚔️</span></button>';
+  }).join("");
+  list.querySelectorAll("[data-friend]").forEach(function(b){
+    b.addEventListener("click", function(){ compareWithFriend(b.getAttribute("data-friend")); });
+  });
+}
+function renderAll(){ renderToday(); renderProfile(); renderStats(); renderFriends(); refreshCode(); }
+
+/* ---------- Comparaison ---------- */
+function statsFromRows(rows){
+  var s=computeStats(rows);
+  var rec={}; COLS.forEach(function(k){ rec[k]=s.records[k].value; });
+  return { totals:s.totals, averages:s.averages, records:rec, totalReps:s.totalReps, activeDays:s.activeDays, currentStreak:s.currentStreak, bestStreak:s.bestStreak };
+}
+function renderComparison(friendName, friendStats){
+  var s=myStats();
+  var me={ totals:s.totals, averages:s.averages, totalReps:s.totalReps, activeDays:s.activeDays, currentStreak:s.currentStreak, bestStreak:s.bestStreak, records:{} };
+  COLS.forEach(function(k){ me.records[k]=s.records[k].value; });
+  var friend={ totals:friendStats.totals, averages:friendStats.averages, totalReps:friendStats.totalReps, activeDays:friendStats.activeDays, currentStreak:friendStats.currentStreak, bestStreak:friendStats.bestStreak, records:friendStats.records };
+  function row(label, mine, theirs, key){
+    var diff=mine-theirs, winner;
+    if(Math.abs(diff)<1e-9) winner="eq"; else winner = diff>0 ? "me" : "friend";
+    var pct = theirs? Math.abs(diff)/Math.abs(theirs)*100 : (mine?100:0);
+    return {label:label, mine:mine, theirs:theirs, key:key, winner:winner, gapVal:Math.abs(diff), gapPct:pct};
+  }
+  var rows=[];
+  COLS.forEach(function(k){ rows.push(row(META[k].label+" — total", me.totals[k], friend.totals[k], k)); });
+  rows.push(row("Répétitions — total", me.totalReps, friend.totalReps, null));
+  COLS.forEach(function(k){ rows.push(row(META[k].label+" — moyenne / jour actif", Math.round(me.averages[k]*10)/10, Math.round(friend.averages[k]*10)/10, k)); });
+  COLS.forEach(function(k){ rows.push(row("Record "+META[k].label.toLowerCase()+" en un jour", me.records[k], friend.records[k], k)); });
+  rows.push(row("Jours actifs", me.activeDays, friend.activeDays, null));
+  rows.push(row("Série en cours (jours)", me.currentStreak, friend.currentStreak, null));
+  rows.push(row("Meilleure série (jours)", me.bestStreak, friend.bestStreak, null));
+  var myWins=rows.filter(function(r){return r.winner==="me";}).length;
+  var frWins=rows.filter(function(r){return r.winner==="friend";}).length;
+  var eq=rows.length-myWins-frWins;
+  var html='<div class="card sec"><div class="sec-head"><h2>⚔️ '+esc(myUsername)+' vs '+esc(friendName)+'</h2></div>';
+  html+='<div class="score">'+
+    '<div class="side" style="background:var(--accent-soft)"><div class="big" style="color:var(--accent-text)">'+myWins+'</div><div class="small" style="font-weight:700">stats gagnées par '+esc(myUsername)+'</div></div>'+
+    '<div class="side" style="background:var(--card2)"><div class="big">'+eq+'</div><div class="small" style="font-weight:700">égalité'+(eq>1?"s":"")+'</div></div>'+
+    '<div class="side" style="background:var(--orange-soft)"><div class="big" style="color:var(--orange)">'+frWins+'</div><div class="small" style="font-weight:700">stats gagnées par '+esc(friendName)+'</div></div></div>';
+  html+='<p class="muted" style="margin-top:12px;line-height:1.55">'+
+    (myWins>frWins ? "🏆 <strong>"+esc(myUsername)+"</strong> mène le duel pour le moment." :
+     frWins>myWins ? "🏆 <strong>"+esc(friendName)+"</strong> mène le duel pour le moment — à toi de renverser la vapeur 💪" :
+     "🤝 Égalité parfaite pour le moment — le prochain entraînement décidera.")+'</p></div>';
+  html+='<div class="card sec"><h2 style="margin-bottom:10px">Totaux côte à côte</h2><div class="legend">'+
+    '<span><span class="dot" style="background:var(--accent)"></span>'+esc(myUsername)+'</span>'+
+    '<span><span class="dot" style="background:var(--orange)"></span>'+esc(friendName)+'</span></div>';
+  COLS.forEach(function(k){
+    var max=Math.max(me.totals[k], friend.totals[k], 0.0001);
+    html+='<div class="bar-row"><div class="bar-lab"><span>'+META[k].icon+" "+META[k].label+'</span></div>'+
+      '<div class="bar-track"><div class="bar-fill" style="width:'+Math.round(me.totals[k]/max*100)+'%;background:var(--accent)"></div></div>'+
+      '<div class="bar-track"><div class="bar-fill" style="width:'+Math.round(friend.totals[k]/max*100)+'%;background:var(--orange)"></div></div>'+
+      '<div class="small muted">'+esc(myUsername)+" : <b>"+fmtVal(k,me.totals[k])+'</b> • '+esc(friendName)+" : <b>"+fmtVal(k,friend.totals[k])+'</b></div></div>';
+  });
+  html+='</div>';
+  html+='<div class="sec"><div class="sec-head"><h2>Détail par stat</h2></div><div class="cmp-wrap">';
+  html+='<div class="cmp-row head"><span>Stat</span><span>'+esc(myUsername)+'</span><span>'+esc(friendName)+'</span><span>Écart</span></div>';
+  rows.forEach(function(r){
+    var badge = r.winner==="me" ? '<span class="win me">'+esc(myUsername)+'</span>'
+              : r.winner==="friend" ? '<span class="win friend">'+esc(friendName)+'</span>'
+              : '<span class="win eq">Égalité</span>';
+    var gap = r.winner==="eq" ? "0" : "<b>"+(r.key?fmtVal(r.key, r.gapVal):fmt(r.gapVal))+"</b> ("+fmt(r.gapPct)+" %)";
+    html+='<div class="cmp-row"><span class="stat">'+esc(r.label)+badge+'</span>'+
+      '<span class="val'+(r.winner==="friend"?" dim":"")+'">'+(r.key?fmtVal(r.key, r.mine):fmt(r.mine))+'</span>'+
+      '<span class="val'+(r.winner==="me"?" dim":"")+'">'+(r.key?fmtVal(r.key, r.theirs):fmt(r.theirs))+'</span>'+
+      '<span class="gap gapcell">'+gap+'</span></div>';
+  });
+  html+='</div></div>';
+  $("cmpResult").innerHTML=html;
+  $("cmpResult").scrollIntoView({behavior:"smooth", block:"start"});
+}
+async function compareWithFriend(friendId){
+  var f=friends.find(function(x){ return x.id===friendId; });
+  if(!f) return;
+  $("cmpError").classList.remove("show");
+  $("cmpOk").textContent="Chargement des stats de "+f.username+"…"; $("cmpOk").classList.add("show");
+  var res=await supabaseClient.from("daily_stats").select("*").eq("user_id", friendId).order("entry_date", {ascending:false});
+  if(res.error){ show($("cmpError"), "⚠️ Impossible de charger les stats de cet ami : "+friendlyError(res.error)); hide($("cmpOk")); return; }
+  hide($("cmpOk"));
+  renderComparison(f.username||"Ami", statsFromRows(res.data||[]));
+}
+function showCmpError(msg){ show($("cmpError"), "⚠️ "+msg); hide($("cmpOk")); $("cmpResult").innerHTML=""; }
+
+/* ---------- Chargement depuis Supabase ---------- */
+async function loadMyData(){
+  $("authLoading").textContent="Chargement de tes stats…";
+  var res=await supabaseClient.from("daily_stats").select("*").eq("user_id", currentUser.id).order("entry_date", {ascending:false});
+  if(res.error) throw res.error;
+  allRows=res.data||[];
+  var t=todayStr();
+  var todayRow=allRows.find(function(r){ return r.entry_date===t; });
+  todayRowId = todayRow ? todayRow.id : null;
+  todayVals={steps:0,pushups:0,squats:0,abs:0,running_km:0,sessions:0};
+  if(todayRow) COLS.forEach(function(c){ todayVals[c]=Number(todayRow[c]||0); });
+  setDirty(false);
+}
+async function loadProfile(){
+  var res=await supabaseClient.from("profiles").select("*").eq("id", currentUser.id).maybeSingle();
+  if(res.error) throw res.error;
+  if(res.data && res.data.username){ myUsername=res.data.username; return; }
+  var fallback=(currentUser.user_metadata && currentUser.user_metadata.username) || (currentUser.email||"Moi").split("@")[0];
+  myUsername=fallback;
+  var ins=await supabaseClient.from("profiles").upsert({id:currentUser.id, username:myUsername}, {onConflict:"id"});
+  if(ins.error) throw ins.error;
+}
+async function loadFriends(){
+  var res=await supabaseClient.from("profiles").select("id, username").order("username", {ascending:true});
+  if(res.error) throw res.error;
+  friends=res.data||[];
+}
+async function loadAllAfterLogin(){
+  try{
+    await loadProfile();
+    await loadMyData();
+    await loadFriends();
+    renderAll();
+    $("authLoading").textContent="";
+  }catch(err){
+    show($("authError"), friendlyError(err));
+    $("authLoading").textContent="";
+  }
+}
+function showApp(){
+  $("authView").style.display="none";
+  $("appView").style.display="block";
+  window.scrollTo({top:0});
+}
+function showAuth(){
+  $("appView").style.display="none";
+  $("authView").style.display="block";
+  hide($("authError")); hide($("authOk"));
+}
+
+/* ---------- Auth ---------- */
+function setAuthMode(mode){
+  authMode=mode;
+  $("tabSignin").classList.toggle("on", mode==="signin");
+  $("tabSignup").classList.toggle("on", mode==="signup");
+  $("usernameField").style.display = mode==="signup" ? "block" : "none";
+  $("authSubmit").textContent = mode==="signup" ? "Créer mon compte" : "Se connecter";
+  $("authPassword").setAttribute("autocomplete", mode==="signup" ? "new-password" : "current-password");
+  hide($("authError")); hide($("authOk"));
+}
+$("tabSignin").addEventListener("click", function(){ setAuthMode("signin"); });
+$("tabSignup").addEventListener("click", function(){ setAuthMode("signup"); });
+
+$("authForm").addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  hide($("authError")); hide($("authOk"));
+  var email=$("authEmail").value.trim();
+  var password=$("authPassword").value;
+  var username=$("authUsername").value.trim();
+  var btn=$("authSubmit");
+  if(authMode==="signup" && !username){ show($("authError"), "Choisis un prénom ou un pseudo pour ton compte."); return; }
+  if(password.length<6){ show($("authError"), "Le mot de passe doit faire au moins 6 caractères."); return; }
+  btn.disabled=true; btn.textContent="Chargement…";
+  try{
+    var result;
+    if(authMode==="signup"){
+      result=await supabaseClient.auth.signUp({ email:email, password:password, options:{ data:{ username:username } } });
+      if(result.error) throw result.error;
+      var user=result.data && result.data.user;
+      /* La confirmation e-mail est désactivée : la session doit arriver tout de suite.
+         Si elle n'arrive pas, on tente une connexion immédiate. */
+      if(!result.data.session && user){
+        var login=await supabaseClient.auth.signInWithPassword({ email:email, password:password });
+        if(login.error) throw login.error;
+        result=login;
+      }
+      currentUser=result.data.user;
+      if(!currentUser) throw new Error("Compte créé, mais la connexion n'a pas abouti. Essaie de te connecter.");
+      myUsername=username;
+      var ins=await supabaseClient.from("profiles").upsert({id:currentUser.id, username:username}, {onConflict:"id"});
+      if(ins.error) throw ins.error;
+      show($("authOk"), "✅ Compte créé, bienvenue "+username+" !");
+    }else{
+      result=await supabaseClient.auth.signInWithPassword({ email:email, password:password });
+      if(result.error) throw result.error;
+      currentUser=result.data.user;
+    }
+    showApp();
+    await loadAllAfterLogin();
+  }catch(err){
+    show($("authError"), friendlyError(err));
+  }finally{
+    btn.disabled=false; btn.textContent = authMode==="signup" ? "Créer mon compte" : "Se connecter";
+  }
+});
+async function signOut(){
+  await supabaseClient.auth.signOut();
+  currentUser=null; allRows=[]; friends=[]; todayRowId=null;
+  todayVals={steps:0,pushups:0,squats:0,abs:0,running_km:0,sessions:0};
+  showAuth();
+}
+$("signOutBtn").addEventListener("click", signOut);
+$("signOutBtn2").addEventListener("click", signOut);
+supabaseClient.auth.onAuthStateChange(function(event, session){
+  if(event==="SIGNED_OUT"){ showAuth(); }
+});
+
+/* ---------- Saisie ---------- */
+function addToToday(key, amount){
+  todayVals[key]=Math.round((Number(todayVals[key]||0)+amount)*10)/10;
+  setDirty(true);
+  renderToday(); renderStats(); renderProfile(); refreshCode();
+}
+async function saveToday(){
+  if(!currentUser) return;
+  var btn=$("saveTodayBtn");
+  btn.disabled=true; btn.textContent="Enregistrement…";
+  var fb=$("addFeedback");
+  try{
+    var payload={ user_id:currentUser.id, entry_date:todayStr(), steps:Math.round(todayVals.steps), pushups:Math.round(todayVals.pushups), squats:Math.round(todayVals.squats), abs:Math.round(todayVals.abs), running_km:Number(todayVals.running_km)||0, sessions:Math.round(todayVals.sessions) };
+    var res=await supabaseClient.from("daily_stats").upsert(payload, {onConflict:"user_id,entry_date"}).select().single();
+    if(res.error) throw res.error;
+    todayRowId=res.data.id;
+    await loadMyData();
+    renderAll();
+    fb.textContent="✅ Enregistré et synchronisé : tes stats sont les mêmes sur téléphone et PC.";
+    fb.className="feedback";
+  }catch(err){
+    fb.textContent="⚠️ "+friendlyError(err);
+    fb.className="feedback err";
+  }finally{
+    btn.disabled=false; btn.textContent="💾 Enregistrer aujourd'hui dans Supabase";
+  }
+}
+$("saveTodayBtn").addEventListener("click", saveToday);
+$("fDate").value=todayStr();
+$("addForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var type=$("fType").value;
+  var value=parseFloat($("fValue").value);
+  var date=$("fDate").value||todayStr();
+  var fb=$("addFeedback");
+  if(isNaN(value)||value<=0){ fb.textContent="Entre une quantité supérieure à 0."; fb.className="feedback err"; return; }
+  if(date===todayStr()){
+    addToToday(type, value);
+    fb.textContent="✅ Ajouté : "+fmtVal(type,value)+" — appuie sur Enregistrer pour synchroniser.";
+  }else{
+    fb.textContent="Pour l'instant, la saisie rapide concerne aujourd'hui. Pour un autre jour, modifie la date après avoir enregistré aujourd'hui.";
+  }
+  fb.className="feedback";
+  $("fValue").value="";
+});
+document.querySelectorAll("[data-quick]").forEach(function(chip){
+  chip.addEventListener("click", function(){
+    var parts=chip.getAttribute("data-quick").split(":");
+    var key=parts[0], amount=Number(parts[1]);
+    addToToday(key, amount);
+    var fb=$("addFeedback");
+    fb.textContent="✅ Ajouté : "+fmtVal(key,amount)+" — appuie sur Enregistrer pour synchroniser.";
+    fb.className="feedback";
+  });
+});
+
+/* ---------- Profil : pseudo + code ---------- */
+$("saveNameBtn").addEventListener("click", async function(){
+  var name=$("nameInput").value.trim();
+  if(!name){ alert("Choisis un pseudo."); return; }
+  var btn=$("saveNameBtn"); btn.disabled=true; btn.textContent="Enregistrement…";
+  try{
+    var res=await supabaseClient.from("profiles").upsert({id:currentUser.id, username:name}, {onConflict:"id"});
+    if(res.error) throw res.error;
+    myUsername=name;
+    await loadFriends();
+    renderAll();
+  }catch(err){ alert(friendlyError(err)); }
+  finally{ btn.disabled=false; btn.textContent="Enregistrer le pseudo"; }
+});
+$("copyBtn").addEventListener("click", function(){
+  var ta=$("myCode"), fb=$("copyFeedback");
+  function done(){ fb.textContent="✅ Code copié ! Envoie-le à tes amis, ils n'ont plus qu'à le coller dans l'onglet Comparer."; fb.className="feedback"; }
+  function fallback(){
+    ta.select(); ta.setSelectionRange(0, ta.value.length);
+    var ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
+    fb.textContent= ok ? "✅ Code copié ! Envoie-le à tes amis." : "Le code est sélectionné : fais Copier (Ctrl+C ou appui long) pour l'envoyer à tes amis.";
+    fb.className="feedback";
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(ta.value).then(done, fallback); }
+  else fallback();
+});
+$("goCompareBtn").addEventListener("click", function(){ goTo("comparer"); });
+
+/* ---------- Comparer par code ---------- */
+$("compareBtn").addEventListener("click", function(){
+  hide($("cmpError")); hide($("cmpOk"));
+  try{
+    var friend=decodeCode($("friendCode").value);
+    var friendStats={ totals:friend.totals, averages:friend.averages, records:friend.records, totalReps:friend.totalReps, activeDays:friend.activeDays, currentStreak:friend.currentStreak, bestStreak:friend.bestStreak };
+    var ok=$("cmpOk");
+    ok.textContent="✅ Code valide ! Comparaison avec "+friend.name+"."; ok.classList.add("show");
+    renderComparison(friend.name, friendStats);
+  }catch(err){ showCmpError(err.message); }
+});
+$("demoBtn").addEventListener("click", function(){
+  $("friendCode").value=demoCode();
+  $("compareBtn").click();
+});
+$("clearCmpBtn").addEventListener("click", function(){
+  $("friendCode").value="";
+  hide($("cmpError")); hide($("cmpOk"));
+  $("cmpResult").innerHTML="";
+});
+
+/* ---------- Navigation ---------- */
+document.querySelectorAll(".tab").forEach(function(tab){
+  tab.addEventListener("click", function(){
+    document.querySelectorAll(".tab").forEach(function(t){ t.setAttribute("aria-selected","false"); });
+    tab.setAttribute("aria-selected","true");
+    document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+    document.getElementById("view-"+tab.getAttribute("data-view")).classList.add("active");
+    window.scrollTo({top:0});
+  });
+});
+function goTo(view){ document.querySelector('.tab[data-view="'+view+'"]').click(); }
+
+/* ---------- Init ---------- */
+(async function init(){
+  try{
+    var res=await supabaseClient.auth.getSession();
+    if(res.data && res.data.session && res.data.session.user){
+      currentUser=res.data.session.user;
+      showApp();
+      await loadAllAfterLogin();
+    }else{
+      $("authLoading").textContent="";
+    }
+  }catch(err){
+    show($("authError"), friendlyError(err));
+    $("authLoading").textContent="";
+  }
+})();
+})();
+</script>
+</body>
+</html>
