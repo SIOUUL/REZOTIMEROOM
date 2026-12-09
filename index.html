@@ -279,7 +279,6 @@
         <button class="quick-btn" type="button" data-quick-auto="squats:10"><span class="q-ic">🦵</span>+10 squats</button>
         <button class="quick-btn" type="button" data-quick-auto="abs:10"><span class="q-ic">🔥</span>+10 abdos</button>
         <button class="quick-btn" type="button" data-quick-auto="running_km:1"><span class="q-ic">🏃</span>+1 km course</button>
-        <button class="quick-btn" type="button" data-quick-auto="sessions:1"><span class="q-ic">🏋️</span>+1 séance</button>
       </div>
       <div class="feedback" id="homeFeedback" aria-live="polite"></div>
     </div>
@@ -289,67 +288,21 @@
     </div>
   </section>
 
-  <!-- ============ EXOS (Saisie + Exercices fusionnés) ============ -->
+  <!-- ============ EXOS (tout ajouter, au même endroit) ============ -->
   <section class="view" id="view-exos">
     <div class="grid g4" id="todayKpis"></div>
     <div class="card sec">
-      <h2>Ajouter une activité</h2>
-      <p class="muted small" style="margin-bottom:14px">Choisis la date, l'exercice et la quantité, puis appuie sur Enregistrer. Les boutons + ajoutent directement à la date choisie.</p>
+      <h2>➕ Tout ajouter</h2>
+      <p class="muted small" style="margin-bottom:14px">Tout est au même endroit : pas, pompes, squats, abdos, course ou un exercice avec poids — cherche, choisis, et enregistre. Une activité ou un exercice, c'est la même chose : quelque chose que tu as fait.</p>
       <div class="field" style="max-width:260px">
         <label for="entryDate">Date</label>
         <input type="date" id="entryDate">
         <p class="muted small" style="margin-top:6px" id="entryDateHint"></p>
       </div>
-      <form id="addForm">
-        <div class="form-grid">
-          <div>
-            <label for="fType">Exercice</label>
-            <select id="fType">
-              <option value="steps">🚶 Pas</option>
-              <option value="pushups">💪 Pompes</option>
-              <option value="squats">🦵 Squats</option>
-              <option value="abs">🔥 Abdos</option>
-              <option value="running_km">🏃 Course (km)</option>
-              <option value="sessions">🏋️ Séance de sport</option>
-            </select>
-          </div>
-          <div>
-            <label for="fValue">Quantité</label>
-            <input type="number" id="fValue" min="0" step="any" placeholder="Ex. 20" required>
-          </div>
-          <div>
-            <label>&nbsp;</label>
-            <button class="btn full" type="submit" style="width:100%">＋ Ajouter</button>
-          </div>
-        </div>
-      </form>
-      <div class="chips" aria-label="Ajouts rapides">
-        <button class="chip" data-quick="pushups:10" type="button">+10 pompes</button>
-        <button class="chip" data-quick="pushups:20" type="button">+20 pompes</button>
-        <button class="chip" data-quick="squats:20" type="button">+20 squats</button>
-        <button class="chip" data-quick="abs:20" type="button">+20 abdos</button>
-        <button class="chip" data-quick="steps:1000" type="button">+1 000 pas</button>
-        <button class="chip" data-quick="steps:5000" type="button">+5 000 pas</button>
-        <button class="chip" data-quick="running_km:5" type="button">+5 km</button>
-        <button class="chip" data-quick="sessions:1" type="button">+1 séance</button>
-      </div>
-      <div class="feedback" id="addFeedback" aria-live="polite"></div>
-      <div style="margin-top:14px">
-        <button class="btn" id="saveTodayBtn" type="button" style="width:100%">💾 Enregistrer dans Supabase</button>
-        <p class="muted small" style="margin-top:8px" id="saveState">Modifications non enregistrées : appuie sur Enregistrer pour synchroniser.</p>
-      </div>
-    </div>
-    <div class="card sec">
-      <div class="sec-head" style="margin-bottom:2px"><h2>Historique récent</h2><span class="muted small" id="histCount"></span></div>
-      <div id="history"></div>
-    </div>
-    <div class="card sec">
-      <h2>🔍 Rechercher un exercice</h2>
-      <p class="muted" style="line-height:1.55;margin-bottom:14px">Plus de 60 exercices, par muscle. Tape un nom ou choisis un muscle, puis clique sur l'exercice pour l'enregistrer avec son poids.</p>
       <div class="form-grid" style="grid-template-columns:2fr 1fr">
         <div>
-          <label for="exSearch">Recherche</label>
-          <input type="text" id="exSearch" placeholder="Ex. curl, squat, traction…" autocomplete="off">
+          <label for="exSearch">Rechercher une activité ou un exercice</label>
+          <input type="text" id="exSearch" placeholder="Ex. pompes, curl, squat, course…" autocomplete="off">
         </div>
         <div>
           <label for="exMuscle">Muscle</label>
@@ -362,47 +315,69 @@
       </div>
       <div id="exList" style="margin-top:8px"></div>
       <p class="muted small" id="exCount" style="margin-top:8px"></p>
-    </div>
-    <div class="card sec">
-      <h2>Enregistrer un exercice</h2>
-      <p class="muted small" style="margin-bottom:14px" id="exSelectedLabel">Choisis d'abord un exercice dans la liste ci-dessus, ou tape son nom.</p>
-      <form id="exLogForm">
-        <div class="form-grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr">
-          <div>
-            <label for="exName">Exercice</label>
-            <input type="text" id="exName" required placeholder="Ex. Curl biceps haltères" list="exDatalist">
-            <datalist id="exDatalist"></datalist>
+      <div id="dailyFormWrap" style="margin-top:14px">
+        <p class="muted small" style="margin-bottom:10px" id="dailySelectedLabel">Activité choisie : <strong>Pas</strong> • Cardio</p>
+        <form id="addForm">
+          <div class="form-grid" style="grid-template-columns:1fr 1fr">
+            <div>
+              <label for="fValue" id="fValueLabel">Nombre de pas</label>
+              <input type="number" id="fValue" min="0" step="any" placeholder="Ex. 1000" required>
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <button class="btn" type="submit" style="width:100%">＋ Ajouter à cette journée</button>
+            </div>
           </div>
-          <div>
-            <label for="exWeight">Poids (kg)</label>
-            <input type="number" id="exWeight" min="0" step="0.5" placeholder="Ex. 12">
-          </div>
-          <div>
-            <label for="exReps">Répétitions</label>
-            <input type="number" id="exReps" min="1" step="1" placeholder="Ex. 10" required>
-          </div>
-          <div>
-            <label for="exSets">Séries</label>
-            <input type="number" id="exSets" min="1" step="1" placeholder="Ex. 3" required>
-          </div>
+        </form>
+        <div class="chips" aria-label="Ajouts rapides">
+          <button class="chip" data-quick="pushups:10" type="button">+10 pompes</button>
+          <button class="chip" data-quick="pushups:20" type="button">+20 pompes</button>
+          <button class="chip" data-quick="squats:20" type="button">+20 squats</button>
+          <button class="chip" data-quick="abs:20" type="button">+20 abdos</button>
+          <button class="chip" data-quick="steps:1000" type="button">+1 000 pas</button>
+          <button class="chip" data-quick="steps:5000" type="button">+5 000 pas</button>
+          <button class="chip" data-quick="running_km:5" type="button">+5 km</button>
         </div>
-        <div class="form-grid" style="grid-template-columns:1fr 1fr; margin-top:10px">
-          <div>
-            <label for="exDate">Date</label>
-            <input type="date" id="exDate">
+        <div class="feedback" id="addFeedback" aria-live="polite"></div>
+        <div style="margin-top:14px">
+          <button class="btn" id="saveTodayBtn" type="button" style="width:100%">💾 Enregistrer dans Supabase</button>
+          <p class="muted small" style="margin-top:8px" id="saveState">Modifications non enregistrées : appuie sur Enregistrer pour synchroniser.</p>
+        </div>
+      </div>
+      <div id="weightedFormWrap" style="display:none;margin-top:14px">
+        <p class="muted small" style="margin-bottom:10px" id="exSelectedLabel">Choisis d'abord un exercice dans la liste ci-dessus.</p>
+        <p class="muted small" style="margin-bottom:10px">Date : celle choisie en haut de la page.</p>
+        <form id="exLogForm">
+          <div class="form-grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr">
+            <div>
+              <label for="exName">Exercice</label>
+              <input type="text" id="exName" required placeholder="Ex. Curl biceps haltères" list="exDatalist">
+              <datalist id="exDatalist"></datalist>
+            </div>
+            <div>
+              <label for="exWeight">Poids (kg)</label>
+              <input type="number" id="exWeight" min="0" step="0.5" placeholder="Ex. 12">
+            </div>
+            <div>
+              <label for="exReps">Répétitions</label>
+              <input type="number" id="exReps" min="1" step="1" placeholder="Ex. 10" required>
+            </div>
+            <div>
+              <label for="exSets">Séries</label>
+              <input type="number" id="exSets" min="1" step="1" placeholder="Ex. 3" required>
+            </div>
           </div>
-          <div>
-            <label>&nbsp;</label>
+          <div style="margin-top:10px">
             <button class="btn" type="submit" style="width:100%">💾 Enregistrer l'exercice</button>
           </div>
-        </div>
-        <p class="muted small" style="margin-top:8px" id="exWeightHint">Pour un exercice aux haltères, indique le poids <strong>par main</strong>. Sinon, indique le poids total (barre, machine, poids du corps = 0).</p>
-      </form>
-      <div class="feedback" id="exFeedback" aria-live="polite"></div>
+          <p class="muted small" style="margin-top:8px" id="exWeightHint">Pour un exercice aux haltères, indique le poids <strong>par main</strong>. Sinon, indique le poids total (barre, machine, poids du corps = 0).</p>
+        </form>
+        <div class="feedback" id="exFeedback" aria-live="polite"></div>
+      </div>
     </div>
     <div class="card sec">
-      <div class="sec-head" style="margin-bottom:2px"><h2>Historique de tes exercices</h2><span class="muted small" id="exHistCount"></span></div>
-      <div id="exHistory"></div>
+      <div class="sec-head" style="margin-bottom:2px"><h2>Historique</h2><span class="muted small" id="histCount"></span></div>
+      <div id="history"></div>
     </div>
   </section>
 
@@ -427,7 +402,7 @@
       <h2>Détail par jour — 7 derniers jours</h2>
       <div style="overflow-x:auto">
       <table class="mini" id="dayTable">
-        <thead><tr><th>Jour</th><th>Pas</th><th>Pompes</th><th>Squats</th><th>Abdos</th><th>Course</th><th>Séances</th></tr></thead>
+        <thead><tr><th>Jour</th><th>Pas</th><th>Pompes</th><th>Squats</th><th>Abdos</th><th>Course</th><th>Séance</th></tr></thead>
         <tbody></tbody>
       </table>
       </div>
@@ -518,7 +493,7 @@
               <option value="squats">Squats</option>
               <option value="abs">Abdos</option>
               <option value="running_km">Course (km)</option>
-              <option value="sessions">Séances</option>
+              <option value="sessions">Séances (jours d'entraînement)</option>
               <option value="ex_reps">Répétitions d'un exercice (voir ci-dessous)</option>
             </select>
           </div>
@@ -590,11 +565,10 @@ var META = {
   pushups:   {label:"Pompes",  unit:"",    icon:"💪", color:"var(--orange)", soft:"var(--orange-soft)", step:1},
   squats:    {label:"Squats",  unit:"",    icon:"🦵", color:"var(--purple)", soft:"var(--purple-soft)", step:1},
   abs:       {label:"Abdos",   unit:"",    icon:"🔥", color:"var(--pink)",   soft:"var(--pink-soft)",   step:1},
-  running_km:{label:"Course",  unit:"km",  icon:"🏃", color:"var(--accent)", soft:"var(--accent-soft)", step:0.1},
-  sessions:  {label:"Séances", unit:"",    icon:"🏋️", color:"var(--gold)",   soft:"var(--gold-soft)",   step:1}
+  running_km:{label:"Course",  unit:"km",  icon:"🏃", color:"var(--accent)", soft:"var(--accent-soft)", step:0.1}
 };
 var KEYS = Object.keys(META);
-var COLS = ["steps","pushups","squats","abs","running_km","sessions"];
+var COLS = ["steps","pushups","squats","abs","running_km"];
 
 /* Bibliothèque d'exercices : 60+ exercices, par muscle. perHand = poids par main. */
 var EXERCISES = [
@@ -668,6 +642,35 @@ function findExercise(name){
   return EXERCISES.find(function(e){ return e.name.toLowerCase()===n; }) || null;
 }
 
+/* ---------- Activités + exercices : une seule et même chose ---------- */
+/* Les activités (pas, pompes, squats, abdos, course) et les exercices avec
+   poids forment UNE seule liste dans Exos. "Pompes", "Squats" et "Course"
+   existent aussi dans la bibliothèque d'exercices : on les fusionne avec
+   les activités, on ne les affiche pas deux fois. */
+var DAILY_ACTIVITIES = [
+  {name:"Pas", kind:"daily", key:"steps", muscle:"Cardio", icon:"🚶", inputLabel:"Nombre de pas"},
+  {name:"Pompes", kind:"daily", key:"pushups", muscle:"Pectoraux", icon:"💪", inputLabel:"Répétitions"},
+  {name:"Squats", kind:"daily", key:"squats", muscle:"Jambes", icon:"🦵", inputLabel:"Répétitions"},
+  {name:"Abdos", kind:"daily", key:"abs", muscle:"Abdos", icon:"🔥", inputLabel:"Répétitions"},
+  {name:"Course", kind:"daily", key:"running_km", muscle:"Cardio", icon:"🏃", inputLabel:"Kilomètres"}
+];
+function muscleIcon(muscle){
+  return muscle==="Biceps"?"💪":muscle==="Triceps"?"💪":muscle==="Pectoraux"?"🏋️":muscle==="Dos"?"🦍":muscle==="Épaules"?"🏋️":muscle==="Jambes"?"🦵":muscle==="Abdos"?"🔥":"🏃";
+}
+var UNIFIED_ITEMS = DAILY_ACTIVITIES.concat(EXERCISES.filter(function(e){
+  var n=e.name.toLowerCase();
+  return n!=="pompes" && n!=="squats" && n!=="course";
+}).map(function(e){
+  return {name:e.name, kind:"weighted", muscle:e.muscle, perHand:e.perHand, icon:muscleIcon(e.muscle)};
+}));
+function findUnified(name){
+  if(!name) return null;
+  var n=name.trim().toLowerCase();
+  return UNIFIED_ITEMS.find(function(e){ return e.name.toLowerCase()===n; }) || null;
+}
+var selectedActivity = DAILY_ACTIVITIES[0]; /* "Pas" par défaut */
+var selectedUnifiedName = "Pas";
+
 /* ---------- État ---------- */
 var currentUser = null;
 var myUsername = "Moi";
@@ -675,7 +678,7 @@ var myAvatarUrl = null;
 var friendAvatars = {};
 var hasSavedUsername = false; /* vrai quand un pseudo est bien enregistré dans profiles */
 var selectedDate = todayStr();
-var selectedVals = {steps:0, pushups:0, squats:0, abs:0, running_km:0, sessions:0};
+var selectedVals = {steps:0, pushups:0, squats:0, abs:0, running_km:0};
 var selectedRowId = null;
 var allRows = [];
 var exLogs = [];
@@ -720,21 +723,43 @@ function friendlyError(err){
 }
 
 /* ---------- Stats calculées ---------- */
-function rowTotal(r){ return (r.steps||0)+(r.pushups||0)+(r.squats||0)+(r.abs||0)+(r.sessions||0); }
+function rowTotal(r){ return (r.steps||0)+(r.pushups||0)+(r.squats||0)+(r.abs||0); }
 function isActive(r){ return rowTotal(r)>0 || (r.running_km||0)>0; }
-function computeStats(rows){
-  var totals={steps:0,pushups:0,squats:0,abs:0,running_km:0,sessions:0}, perDay={}, i, k;
+/* Une séance = un jour où tu as bougé : au moins une activité (pas, pompes,
+   squats, abdos, course) ou un exercice enregistré ce jour-là. Ce n'est
+   plus un compteur à ajouter à la main, c'est calculé à partir des données. */
+function countActiveDays(rows, logs, from, to){
+  var set={};
+  (rows||[]).forEach(function(r){
+    if(from && r.entry_date<from) return;
+    if(to && r.entry_date>to) return;
+    if(isActive(r)) set[r.entry_date]=true;
+  });
+  (logs||[]).forEach(function(l){
+    if(!l.entry_date) return;
+    if(from && l.entry_date<from) return;
+    if(to && l.entry_date>to) return;
+    set[l.entry_date]=true;
+  });
+  return Object.keys(set).length;
+}
+function computeStats(rows, logs){
+  logs=logs||[];
+  var totals={steps:0,pushups:0,squats:0,abs:0,running_km:0}, perDay={}, i, k;
   rows.forEach(function(r){
     COLS.forEach(function(c){ totals[c]+= Number(r[c]||0); });
     perDay[r.entry_date]=r;
   });
-  var days = Object.keys(perDay).sort().filter(function(d){ return isActive(perDay[d]); });
+  var activeSet={};
+  rows.forEach(function(r){ if(isActive(r)) activeSet[r.entry_date]=true; });
+  logs.forEach(function(l){ if(l.entry_date) activeSet[l.entry_date]=true; });
+  var days = Object.keys(activeSet).sort();
   var activeDays = days.length;
   var averages={}; COLS.forEach(function(c){ averages[c]= activeDays? totals[c]/activeDays : 0; });
   var records={};
   COLS.forEach(function(c){
     var best=0, bestDate=null;
-    days.forEach(function(d){ var v=Number(perDay[d][c]||0); if(v>best){best=v;bestDate=d;} });
+    days.forEach(function(d){ var v=Number((perDay[d]||{})[c]||0); if(v>best){best=v;bestDate=d;} });
     records[c]={value:best, date:bestDate};
   });
   var bestStreak=0;
@@ -749,13 +774,13 @@ function computeStats(rows){
   }
   var totalReps = totals.pushups+totals.squats+totals.abs;
   return { totals:totals, averages:averages, records:records, activeDays:activeDays,
-           currentStreak:currentStreak, bestStreak:bestStreak, totalReps:totalReps, perDay:perDay, days:days };
+           sessions:activeDays, currentStreak:currentStreak, bestStreak:bestStreak, totalReps:totalReps, perDay:perDay, days:days };
 }
-function myStats(){ return computeStats(allRows); }
-function statsFromRows(rows){
-  var s=computeStats(rows);
+function myStats(){ return computeStats(allRows, exLogs); }
+function statsFromRows(rows, logs){
+  var s=computeStats(rows, logs);
   var rec={}; COLS.forEach(function(k){ rec[k]=s.records[k].value; });
-  return { totals:s.totals, averages:s.averages, records:rec, totalReps:s.totalReps, activeDays:s.activeDays, currentStreak:s.currentStreak, bestStreak:s.bestStreak };
+  return { totals:s.totals, averages:s.averages, records:rec, totalReps:s.totalReps, activeDays:s.activeDays, sessions:s.activeDays, currentStreak:s.currentStreak, bestStreak:s.bestStreak };
 }
 function sumRows(rows, key, fromDate, toDate){
   var total=0;
@@ -783,7 +808,7 @@ function exVolume(log){ return (Number(log.weight_kg||0))*(Number(log.reps||0))*
 var PREDEFINED_QUESTS = [
   {id:"q1", title:"🚶 10 000 pas en un jour", desc:"Atteins 10 000 pas sur une seule journée.", metric:"steps", target:10000, period:"day", icon:"🚶"},
   {id:"q2", title:"💪 100 pompes en une semaine", desc:"Fais 100 pompes sur les 7 derniers jours.", metric:"pushups", target:100, period:"week", icon:"💪"},
-  {id:"q3", title:"🏋️ 3 séances en une semaine", desc:"Fais 3 séances de sport sur les 7 derniers jours.", metric:"sessions", target:3, period:"week", icon:"🏋️"},
+  {id:"q3", title:"🏋️ 3 séances en une semaine", desc:"Sois actif 3 jours sur les 7 derniers jours (une séance = un jour où tu as bougé).", metric:"sessions", target:3, period:"week", icon:"🏋️"},
   {id:"q4", title:"🚶 50 000 pas en une semaine", desc:"Marche 50 000 pas sur les 7 derniers jours.", metric:"steps", target:50000, period:"week", icon:"🚶"},
   {id:"q5", title:"🏃 20 km de course en un mois", desc:"Cours 20 km sur le mois en cours.", metric:"running_km", target:20, period:"month", icon:"🏃"},
   {id:"q6", title:"💪 500 pompes en un mois", desc:"Fais 500 pompes sur le mois en cours.", metric:"pushups", target:500, period:"month", icon:"💪"},
@@ -794,6 +819,12 @@ function questProgress(q){
   var s=myStats();
   var today=todayStr(), w=weekStartStr(), m=monthStartStr();
   if(q.metric==="streak") return Math.min(s.currentStreak, q.target);
+  if(q.metric==="sessions"){
+    if(q.period==="day") return countActiveDays(allRows, exLogs, today, today);
+    if(q.period==="week") return countActiveDays(allRows, exLogs, w, today);
+    if(q.period==="month") return countActiveDays(allRows, exLogs, m, today);
+    return s.activeDays;
+  }
   if(q.period==="day") return sumRows(allRows, q.metric, today, today);
   if(q.period==="week") return sumRows(allRows, q.metric, w, today);
   if(q.period==="month"){
@@ -804,6 +835,9 @@ function questProgress(q){
 }
 function customQuestProgress(q){
   var today=todayStr();
+  if(q.metric==="sessions"){
+    return countActiveDays(allRows.filter(function(r){ return r.entry_date<=q.deadline; }), exLogs.filter(function(l){ return l.entry_date<=q.deadline; }), null, q.deadline);
+  }
   if(q.metric==="ex_reps"){
     var total=0;
     exLogs.forEach(function(l){
@@ -817,6 +851,7 @@ function customQuestProgress(q){
   return sumRows(rows, q.metric, null, q.deadline);
 }
 function metricLabel(metric){
+  if(metric==="sessions") return "Séances (jours d'entraînement)";
   if(metric==="ex_reps") return "Répétitions d'exercice";
   return META[metric] ? META[metric].label : metric;
 }
@@ -829,7 +864,7 @@ function setDirty(v){
 function loadSelectedDay(){
   var row=allRows.find(function(r){ return r.entry_date===selectedDate; });
   selectedRowId = row ? row.id : null;
-  selectedVals={steps:0,pushups:0,squats:0,abs:0,running_km:0,sessions:0};
+  selectedVals={steps:0,pushups:0,squats:0,abs:0,running_km:0};
   if(row) COLS.forEach(function(c){ selectedVals[c]=Number(row[c]||0); });
   setDirty(false);
   var hint=$("entryDateHint");
@@ -844,14 +879,33 @@ function renderToday(){
     html+='<div class="card kpi"><div class="num"><span class="dot" style="background-color:'+META[k].color+'"></span>'+fmtVal(k,selectedVals[k])+'</div><div class="lab">'+META[k].label+" — "+fmtDateFr(selectedDate)+'</div></div>';
   });
   $("todayKpis").innerHTML=html;
-  var sorted=allRows.slice().sort(function(a,b){ return b.entry_date.localeCompare(a.entry_date); }).slice(0,7);
-  $("histCount").textContent=allRows.length+" jour"+(allRows.length>1?"s":"")+" enregistré"+(allRows.length>1?"s":"");
-  if(!sorted.length){ $("history").innerHTML='<div class="empty">Aucune activité pour le moment.<br>Ajoute ta première ci-dessus 👆</div>'; return; }
-  $("history").innerHTML=sorted.map(function(r){
+  renderUnifiedHistory();
+}
+function renderUnifiedHistory(){
+  var box=$("history");
+  if(!box) return;
+  var items=[];
+  allRows.slice().sort(function(a,b){ return b.entry_date.localeCompare(a.entry_date); }).slice(0,7).forEach(function(r){
     var parts=COLS.filter(function(c){ return Number(r[c]||0)>0; }).map(function(c){ return fmtVal(c,r[c])+" "+META[c].label.toLowerCase(); }).join(" • ");
-    return '<div class="entry"><div class="ic" style="background:var(--accent-soft)">🏃</div>'+
-      '<div class="grow"><strong>'+esc(parts||"—")+'</strong><div class="muted small">'+fmtDateFr(r.entry_date)+'</div></div></div>';
-  }).join("");
+    items.push({date:r.entry_date, html:'<div class="entry"><div class="ic" style="background:var(--accent-soft)">🏃</div><div class="grow"><strong>'+esc(parts||"—")+'</strong><div class="muted small">Activité • '+fmtDateFr(r.entry_date)+'</div></div></div>'});
+  });
+  exLogs.slice().sort(function(a,b){ return (b.entry_date||"").localeCompare(a.entry_date||"") || String(b.created_at||"").localeCompare(String(a.created_at||"")); }).slice(0,20).forEach(function(l){
+    var ex=findExercise(l.exercise_name);
+    var wTxt = Number(l.weight_kg||0)>0 ? fmt(l.weight_kg,true)+" kg"+(ex && ex.perHand ? " par main" : "")+" × " : "";
+    items.push({date:l.entry_date, html:'<div class="entry"><div class="ic" style="background:var(--purple-soft)">🏋️</div><div class="grow"><strong>'+esc(l.exercise_name)+'</strong><div class="muted small">'+wTxt+fmt(l.reps)+' reps × '+fmt(l.sets)+' séries • '+fmtDateFr(l.entry_date)+' • Volume : '+fmt(exVolume(l),true)+' kg</div></div><button class="btn ghost" type="button" data-del-ex="'+l.id+'">Supprimer</button></div>'});
+  });
+  items.sort(function(a,b){ return b.date.localeCompare(a.date); });
+  $("histCount").textContent=allRows.length+" jour"+(allRows.length>1?"s":"")+" • "+exLogs.length+" exercice"+(exLogs.length>1?"s":"")+" enregistré"+(exLogs.length>1?"s":"");
+  if(!items.length){ box.innerHTML='<div class="empty">Aucune activité pour le moment.<br>Ajoute ta première ci-dessus 👆</div>'; return; }
+  box.innerHTML=items.map(function(x){ return x.html; }).join("");
+  box.querySelectorAll("[data-del-ex]").forEach(function(b){
+    b.addEventListener("click", async function(){
+      var del=await supabaseClient.from("exercise_logs").delete().eq("id", b.getAttribute("data-del-ex")).eq("user_id", currentUser.id);
+      if(del.error){ alert(friendlyError(del.error)); return; }
+      await loadExLogs();
+      renderUnifiedHistory(); renderStats(); renderQuestsUI();
+    });
+  });
 }
 function avatarFor(id, username){
   var url = (currentUser && id===currentUser.id) ? myAvatarUrl : (friendAvatars[id]||null);
@@ -878,7 +932,7 @@ function renderProfile(){
     ["🚶", fmt(s.totals.steps), "Pas au total"],
     ["💪", fmt(s.totalReps), "Répétitions (pompes + squats + abdos)"],
     ["🏃", fmt(s.totals.running_km,true)+" km", "Course au total"],
-    ["🏋️", fmt(s.totals.sessions), "Séances"],
+    ["🏋️", fmt(s.sessions), "Séances (jours d'entraînement)"],
     ["📅", fmt(s.activeDays), "Jours actifs"],
     ["🔥", fmt(s.currentStreak)+" j", "Série en cours (meilleure : "+s.bestStreak+" j)"]
   ];
@@ -916,21 +970,41 @@ function renderHome(){
 }
 function renderFrequentExos(){
   var box=$("frequentExos"); if(!box) return;
-  if(!exLogs.length){ box.innerHTML='<div class="empty">Aucun exercice enregistré pour le moment.<br>Va dans Exos pour enregistrer ton premier exercice avec poids.</div>'; return; }
   var counts={}, last={};
+  DAILY_ACTIVITIES.forEach(function(d){
+    var days=allRows.filter(function(r){ return Number(r[d.key]||0)>0; });
+    if(days.length){
+      counts[d.name]=days.length;
+      var latest=days.slice().sort(function(a,b){ return b.entry_date.localeCompare(a.entry_date); })[0];
+      last[d.name]={kind:"daily", key:d.key, amount:Number(latest[d.key]||0), date:latest.entry_date, icon:d.icon};
+    }
+  });
   exLogs.forEach(function(l){
     counts[l.exercise_name]=(counts[l.exercise_name]||0)+1;
-    if(!last[l.exercise_name] || (l.entry_date||"")>=(last[l.exercise_name].entry_date||"")) last[l.exercise_name]=l;
+    if(!last[l.exercise_name] || (l.entry_date||"")>=(last[l.exercise_name].date||"")) last[l.exercise_name]={kind:"weighted", log:l, date:l.entry_date};
   });
   var names=Object.keys(counts).sort(function(a,b){ return counts[b]-counts[a]; }).slice(0,4);
+  if(!names.length){ box.innerHTML='<div class="empty">Aucun exercice enregistré pour le moment.<br>Va dans Exos pour enregistrer ton premier exercice avec poids.</div>'; return; }
   box.innerHTML=names.map(function(n){
-    var l=last[n]; var ex=findExercise(n);
+    var L=last[n];
+    if(L.kind==="daily"){
+      var d=DAILY_ACTIVITIES.find(function(x){ return x.name===n; });
+      return '<div class="entry"><div class="ic" style="background:var(--accent-soft)">'+d.icon+'</div><div class="grow"><strong>'+esc(n)+'</strong><div class="muted small">Dernière fois : '+fmtVal(d.key, L.amount)+' • '+counts[n]+' jour'+(counts[n]>1?"s":"")+'</div></div>'+
+        '<button class="btn" type="button" data-freq-daily="'+d.key+':'+L.amount+'">＋ Refaire</button></div>';
+    }
+    var l=L.log; var ex=findExercise(n);
     var wTxt=Number(l.weight_kg||0)>0 ? fmt(l.weight_kg,true)+" kg"+(ex && ex.perHand ? " / main" : "")+" • " : "";
     return '<div class="entry"><div class="ic" style="background:var(--accent-soft)">🏋️</div><div class="grow"><strong>'+esc(n)+'</strong><div class="muted small">Dernière fois : '+wTxt+fmt(l.reps)+' reps × '+fmt(l.sets)+' séries • '+counts[n]+' fois</div></div>'+
       '<button class="btn" type="button" data-freq="'+esc(n)+'">＋ Refaire</button></div>';
   }).join("");
   box.querySelectorAll("[data-freq]").forEach(function(b){
     b.addEventListener("click", async function(){ await logFrequentExercise(b.getAttribute("data-freq")); });
+  });
+  box.querySelectorAll("[data-freq-daily]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var p=b.getAttribute("data-freq-daily").split(":");
+      quickAddToday(p[0], Number(p[1]));
+    });
   });
 }
 async function logFrequentExercise(name){
@@ -953,10 +1027,10 @@ async function quickAddToday(key, amount){
   try{
     var today=todayStr();
     var row=allRows.find(function(r){ return r.entry_date===today; });
-    var vals={steps:0,pushups:0,squats:0,abs:0,running_km:0,sessions:0};
+    var vals={steps:0,pushups:0,squats:0,abs:0,running_km:0};
     if(row) COLS.forEach(function(c){ vals[c]=Number(row[c]||0); });
     vals[key]=Math.round((Number(vals[key]||0)+amount)*10)/10;
-    var payload={user_id:currentUser.id, entry_date:today, steps:Math.round(vals.steps), pushups:Math.round(vals.pushups), squats:Math.round(vals.squats), abs:Math.round(vals.abs), running_km:Number(vals.running_km)||0, sessions:Math.round(vals.sessions)};
+    var payload={user_id:currentUser.id, entry_date:today, steps:Math.round(vals.steps), pushups:Math.round(vals.pushups), squats:Math.round(vals.squats), abs:Math.round(vals.abs), running_km:Number(vals.running_km)||0};
     var res=await supabaseClient.from("daily_stats").upsert(payload, {onConflict:"user_id,entry_date"}).select().single();
     if(res.error) throw res.error;
     await loadMyData(); renderAll();
@@ -985,7 +1059,7 @@ function renderStats(){
     ["squats", fmt(s.totals.squats), "Squats", ""],
     ["abs", fmt(s.totals.abs), "Abdos", ""],
     ["running_km", fmt(s.totals.running_km,true)+" km", "Course", ""],
-    ["sessions", fmt(s.totals.sessions), "Séances de sport", ""],
+    ["sessions", fmt(s.sessions), "Séances (jours d'entraînement)", "1 séance = 1 jour où tu as bougé"],
     ["reps", fmt(s.totalReps), "Répétitions au total", "Pompes + squats + abdos"],
     ["jours", fmt(s.activeDays), "Jours actifs", "Série en cours : "+s.currentStreak+" j"]
   ];
@@ -998,7 +1072,7 @@ function renderStats(){
     var d=addDays(new Date(),-i), ds=dstr(d), day=s.perDay[ds]||{};
     labels.push(d.toLocaleDateString("fr-FR",{weekday:"short"}).replace(".",""));
     values.push(Number(day.steps||0));
-    rows+="<tr><td><strong>"+fmtDateFr(ds)+"</strong></td>"+COLS.map(function(k){ return "<td>"+(Number(day[k]||0)?fmtVal(k,day[k]):"—")+"</td>"; }).join("")+"</tr>";
+    rows+="<tr><td><strong>"+fmtDateFr(ds)+"</strong></td>"+COLS.map(function(k){ return "<td>"+(Number(day[k]||0)?fmtVal(k,day[k]):"—")+"</td>"; }).join("")+"<td>"+(countActiveDays(allRows, exLogs, ds, ds)>0?"✅":"—")+"</td></tr>";
   }
   document.querySelector("#dayTable tbody").innerHTML=rows;
   $("weekChart").innerHTML=barChartSVG(labels, values, "#2563eb");
@@ -1010,7 +1084,6 @@ function renderStats(){
     ["Squats par jour actif", fmt(s.averages.squats)],
     ["Abdos par jour actif", fmt(s.averages.abs)],
     ["Course par jour actif", fmt(s.averages.running_km,true)+" km"],
-    ["Séances par jour actif", fmt(s.averages.sessions,true)],
     ["Jours actifs", fmt(s.activeDays)],
     ["Série en cours", s.currentStreak+" jour"+(s.currentStreak>1?"s":"")],
     ["Meilleure série", s.bestStreak+" jour"+(s.bestStreak>1?"s":"")]
@@ -1120,7 +1193,7 @@ async function compareWithFriend(friendId){
   var res=await supabaseClient.from("daily_stats").select("*").eq("user_id", friendId).order("entry_date", {ascending:false});
   if(res.error){ box.innerHTML='<div class="card sec"><p style="color:var(--danger);font-weight:700">⚠️ Impossible de charger les stats de cet ami : '+esc(friendlyError(res.error))+'</p></div>'; return; }
   var exRes=await supabaseClient.from("exercise_logs").select("*").eq("user_id", friendId);
-  var friendStats=statsFromRows(res.data||[]);
+  var friendStats=statsFromRows(res.data||[], exRes.data||[]);
   friendStats.totalReps = friendStats.totalReps + exTotalReps(exRes.data||[], null, null);
   box.innerHTML=renderComparison(f.username||"Ami", friendStats);
   box.scrollIntoView({behavior:"smooth", block:"start"});
@@ -1258,15 +1331,18 @@ async function renderGroupDetail(){
   var w=weekStartStr(), m=monthStartStr(), today=todayStr();
   var res=await supabaseClient.from("daily_stats").select("*").in("user_id", memberIds).gte("entry_date", m).lte("entry_date", today);
   var rows=res.error ? [] : (res.data||[]);
+  var exRes=await supabaseClient.from("exercise_logs").select("*").in("user_id", memberIds).gte("entry_date", m).lte("entry_date", today);
+  var exRows=exRes.error ? [] : (exRes.data||[]);
   function totalsFor(uid, from){
     var r=rows.filter(function(x){ return x.user_id===uid && x.entry_date>=from; });
-    var s=statsFromRows(r);
+    var xl=exRows.filter(function(x){ return x.user_id===uid && x.entry_date>=from; });
+    var s=statsFromRows(r, xl);
     return s;
   }
   function leaderboard(from, label){
     var ranked=members.map(function(mem){
       var s=totalsFor(mem.id, from);
-      return {id:mem.id, name:mem.username||"Ami", total:s.totalReps + s.totals.steps, steps:s.totals.steps, pushups:s.totals.pushups, sessions:s.totals.sessions, running:s.totals.running_km};
+      return {id:mem.id, name:mem.username||"Ami", total:s.totalReps + s.totals.steps, steps:s.totals.steps, pushups:s.totals.pushups, sessions:s.sessions, running:s.totals.running_km};
     }).sort(function(a,b){ return b.total-a.total; });
     var html='<h3 style="margin:14px 0 8px">'+label+'</h3>';
     html+='<table class="mini"><thead><tr><th>#</th><th>Membre</th><th>Pas</th><th>Pompes</th><th>Séances</th><th>Course</th></tr></thead><tbody>';
@@ -1282,6 +1358,7 @@ async function renderGroupDetail(){
     '<p class="muted small" style="margin-bottom:10px">Membres : '+members.map(function(x){ return esc(x.username||"Ami"); }).join(", ")+'</p>'+
     leaderboard(w, "Classement de la semaine (7 derniers jours)")+
     leaderboard(m, "Classement du mois")+
+    '<p class="muted small" style="margin-top:10px">Une séance = un jour où tu as bougé (activité ou exercice).</p>'+
     (addable.length ? '<h3 style="margin:16px 0 8px">Ajouter un ami au groupe</h3><div style="display:flex;gap:10px;flex-wrap:wrap"><select id="addMemberSelect" style="flex:1;min-width:180px">'+addable.map(function(f){ return '<option value="'+f.id+'">'+esc(f.username||"Ami")+'</option>'; }).join("")+'</select><button class="btn" type="button" id="addMemberBtn">Ajouter</button></div><div class="feedback" id="addMemberFeedback"></div>'
       : '<p class="muted small" style="margin-top:14px">Tous tes amis sont déjà dans ce groupe. Ajoute d\'abord des amis dans l\'onglet Amis.</p>')+
     '</div>';
@@ -1304,46 +1381,48 @@ async function renderGroupDetail(){
 function renderExercisesUI(){
   var q=($("exSearch").value||"").trim().toLowerCase();
   var muscle=$("exMuscle").value||"";
-  var list=EXERCISES.filter(function(e){
+  var list=UNIFIED_ITEMS.filter(function(e){
     if(muscle && e.muscle!==muscle) return false;
     if(q && e.name.toLowerCase().indexOf(q)===-1 && e.muscle.toLowerCase().indexOf(q)===-1) return false;
     return true;
   });
-  $("exCount").textContent=list.length+" exercice"+(list.length>1?"s":"")+" — "+EXERCISES.length+" au total dans la bibliothèque.";
+  $("exCount").textContent=list.length+" activité"+(list.length>1?"s":"")+" / exercice"+(list.length>1?"s":"")+" — "+UNIFIED_ITEMS.length+" au total dans la liste.";
   var box=$("exList");
-  if(!list.length){ box.innerHTML='<div class="empty">Aucun exercice trouvé. Essaie un autre mot ou un autre muscle.</div>'; }
+  if(!list.length){ box.innerHTML='<div class="empty">Aucune activité ni exercice trouvé. Essaie un autre mot ou un autre muscle.</div>'; }
   else{
     box.innerHTML=list.map(function(e){
-      var icon = e.muscle==="Biceps"?"💪":e.muscle==="Triceps"?"💪":e.muscle==="Pectoraux"?"🏋️":e.muscle==="Dos"?"🦍":e.muscle==="Épaules"?"🏋️":e.muscle==="Jambes"?"🦵":e.muscle==="Abdos"?"🔥":"🏃";
-      return '<div class="ex-item" data-ex="'+esc(e.name)+'"><div class="ic" style="background:var(--accent-soft);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;flex:none">'+icon+'</div>'+
-        '<div class="grow"><strong>'+esc(e.name)+'</strong><div class="muted small">'+esc(e.muscle)+(e.perHand?" • poids par main":" • poids total")+'</div></div><span class="pill">＋</span></div>';
+      var isDaily=e.kind==="daily";
+      var tag=isDaily ? "Activité" : e.muscle+(e.perHand?" • poids par main":" • poids total");
+      var chosen = e.name===selectedUnifiedName;
+      return '<div class="ex-item" data-unified="'+esc(e.name)+'" style="'+(chosen?"background:var(--accent-soft);border-radius:12px;":"")+'"><div class="ic" style="background:var(--accent-soft);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;flex:none">'+e.icon+'</div>'+
+        '<div class="grow"><strong>'+esc(e.name)+'</strong><div class="muted small">'+esc(tag)+'</div></div><span class="pill">'+(chosen?"✓ Choisi":"＋")+'</span></div>';
     }).join("");
-    box.querySelectorAll("[data-ex]").forEach(function(el){
-      el.addEventListener("click", function(){ selectExercise(el.getAttribute("data-ex")); });
+    box.querySelectorAll("[data-unified]").forEach(function(el){
+      el.addEventListener("click", function(){ selectUnified(el.getAttribute("data-unified")); });
     });
   }
   var dl=$("exDatalist");
-  dl.innerHTML=EXERCISES.map(function(e){ return '<option value="'+esc(e.name)+'">'; }).join("");
-  var sorted=exLogs.slice().sort(function(a,b){ return (b.entry_date||"").localeCompare(a.entry_date||"") || String(b.created_at||"").localeCompare(String(a.created_at||"")); }).slice(0,20);
-  $("exHistCount").textContent=exLogs.length+" exercice"+(exLogs.length>1?"s":"")+" enregistré"+(exLogs.length>1?"s":"");
-  var hist=$("exHistory");
-  if(!sorted.length){ hist.innerHTML='<div class="empty">Aucun exercice enregistré pour le moment.</div>'; }
-  else{
-    hist.innerHTML=sorted.map(function(l){
-      var ex=findExercise(l.exercise_name);
-      var wTxt = Number(l.weight_kg||0)>0 ? fmt(l.weight_kg,true)+" kg"+(ex && ex.perHand ? " par main" : "")+" × " : "";
-      return '<div class="entry"><div class="ic" style="background:var(--purple-soft)">🏋️</div><div class="grow"><strong>'+esc(l.exercise_name)+'</strong><div class="muted small">'+wTxt+fmt(l.reps)+' reps × '+fmt(l.sets)+' séries • '+fmtDateFr(l.entry_date)+' • Volume : '+fmt(exVolume(l),true)+' kg</div></div>'+
-        '<button class="btn ghost" type="button" data-del-ex="'+l.id+'">Supprimer</button></div>';
-    }).join("");
-    hist.querySelectorAll("[data-del-ex]").forEach(function(b){
-      b.addEventListener("click", async function(){
-        var del=await supabaseClient.from("exercise_logs").delete().eq("id", b.getAttribute("data-del-ex")).eq("user_id", currentUser.id);
-        if(del.error){ alert(friendlyError(del.error)); return; }
-        await loadExLogs();
-        renderExercisesUI(); renderStats(); renderQuestsUI();
-      });
-    });
+  dl.innerHTML=UNIFIED_ITEMS.map(function(e){ return '<option value="'+esc(e.name)+'">'; }).join("");
+  renderUnifiedHistory();
+}
+function selectUnified(name){
+  var item=findUnified(name);
+  if(!item) return;
+  selectedUnifiedName=item.name;
+  if(item.kind==="daily"){
+    selectedActivity=item;
+    $("dailyFormWrap").style.display="block";
+    $("weightedFormWrap").style.display="none";
+    $("dailySelectedLabel").innerHTML='Activité choisie : <strong>'+esc(item.name)+'</strong> • '+esc(item.muscle);
+    $("fValueLabel").textContent=item.inputLabel;
+    $("fValue").placeholder = item.key==="steps" ? "Ex. 1000" : item.key==="running_km" ? "Ex. 5" : "Ex. 20";
+    $("fValue").step = item.key==="running_km" ? "0.1" : "1";
+  }else{
+    $("dailyFormWrap").style.display="none";
+    $("weightedFormWrap").style.display="block";
+    selectExercise(name);
   }
+  renderExercisesUI();
 }
 function selectExercise(name){
   selectedExercise=findExercise(name);
@@ -1640,7 +1719,7 @@ async function signOut(){
   await supabaseClient.auth.signOut();
   currentUser=null; hasSavedUsername=false; myAvatarUrl=null; friendAvatars={}; allRows=[]; exLogs=[]; friends=[]; friendships=[]; myGroups=[]; groupMembers=[]; customQuests=[]; selectedRowId=null;
   selectedDate=todayStr();
-  selectedVals={steps:0,pushups:0,squats:0,abs:0,running_km:0,sessions:0};
+  selectedVals={steps:0,pushups:0,squats:0,abs:0,running_km:0};
   showAuth();
 }
 $("signOutBtn").addEventListener("click", signOut);
@@ -1670,7 +1749,7 @@ async function saveSelected(){
   btn.disabled=true; btn.textContent="Enregistrement…";
   var fb=$("addFeedback");
   try{
-    var payload={ user_id:currentUser.id, entry_date:selectedDate, steps:Math.round(selectedVals.steps), pushups:Math.round(selectedVals.pushups), squats:Math.round(selectedVals.squats), abs:Math.round(selectedVals.abs), running_km:Number(selectedVals.running_km)||0, sessions:Math.round(selectedVals.sessions) };
+    var payload={ user_id:currentUser.id, entry_date:selectedDate, steps:Math.round(selectedVals.steps), pushups:Math.round(selectedVals.pushups), squats:Math.round(selectedVals.squats), abs:Math.round(selectedVals.abs), running_km:Number(selectedVals.running_km)||0 };
     var res=await supabaseClient.from("daily_stats").upsert(payload, {onConflict:"user_id,entry_date"}).select().single();
     if(res.error) throw res.error;
     selectedRowId=res.data.id;
@@ -1697,7 +1776,7 @@ $("entryDate").addEventListener("change", function(){
 });
 $("addForm").addEventListener("submit", function(ev){
   ev.preventDefault();
-  var type=$("fType").value;
+  var type=selectedActivity.key;
   var value=parseFloat($("fValue").value);
   var fb=$("addFeedback");
   if(isNaN(value)||value<=0){ fb.textContent="Entre une quantité supérieure à 0."; fb.className="feedback err"; return; }
@@ -1808,18 +1887,16 @@ $("groupForm").addEventListener("submit", async function(ev){
 $("exSearch").addEventListener("input", renderExercisesUI);
 $("exMuscle").addEventListener("change", renderExercisesUI);
 $("exName").addEventListener("input", function(){
-  var ex=findExercise($("exName").value);
-  if(ex) selectExercise(ex.name);
+  var u=findUnified($("exName").value);
+  if(u) selectUnified(u.name);
 });
-$("exDate").value=todayStr();
-$("exDate").max=todayStr();
 $("exLogForm").addEventListener("submit", async function(ev){
   ev.preventDefault();
   var name=$("exName").value.trim();
   var weight=parseFloat($("exWeight").value);
   var reps=parseInt($("exReps").value, 10);
   var sets=parseInt($("exSets").value, 10);
-  var date=$("exDate").value||todayStr();
+  var date=selectedDate;
   var fb=$("exFeedback");
   if(!name){ fb.textContent="Choisis un exercice."; fb.className="feedback err"; return; }
   if(isNaN(reps)||reps<=0||isNaN(sets)||sets<=0){ fb.textContent="Indique le nombre de répétitions et de séries."; fb.className="feedback err"; return; }
