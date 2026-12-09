@@ -313,8 +313,11 @@
           </select>
         </div>
       </div>
-      <div id="exList" style="margin-top:8px"></div>
-      <p class="muted small" id="exCount" style="margin-top:8px"></p>
+      <button class="btn ghost" type="button" id="exListToggle" aria-expanded="false" style="width:100%;margin-top:12px;display:flex;justify-content:space-between;align-items:center">Choisir une activité ou un exercice ▾</button>
+      <div id="exListWrap" style="display:none">
+        <div id="exList" style="margin-top:8px;max-height:420px;overflow-y:auto"></div>
+        <p class="muted small" id="exCount" style="margin-top:8px"></p>
+      </div>
       <div id="dailyFormWrap" style="margin-top:14px">
         <p class="muted small" style="margin-bottom:10px" id="dailySelectedLabel">Activité choisie : <strong>Pas</strong> • Cardio</p>
         <form id="addForm">
@@ -670,6 +673,9 @@ function findUnified(name){
 }
 var selectedActivity = DAILY_ACTIVITIES[0]; /* "Pas" par défaut */
 var selectedUnifiedName = "Pas";
+/* Liste des exos repliée par défaut : elle ne s'ouvre que si l'utilisateur
+   tape une recherche, choisit un muscle, ou appuie sur le bouton "Choisir". */
+var exListManual = false;
 
 /* ---------- État ---------- */
 var currentUser = null;
@@ -1381,13 +1387,35 @@ async function renderGroupDetail(){
 function renderExercisesUI(){
   var q=($("exSearch").value||"").trim().toLowerCase();
   var muscle=$("exMuscle").value||"";
+  /* La liste est repliée par défaut. Elle s'ouvre dès qu'on tape une recherche
+     ou qu'on choisit un muscle, ou quand on appuie sur le bouton "Choisir".
+     Vider la recherche (et le filtre) la referme, sauf ouverture manuelle. */
+  var open = exListManual || !!q || !!muscle;
+  var toggle=$("exListToggle");
+  var wrap=$("exListWrap");
+  if(toggle){
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.innerHTML = open
+      ? "<span>Masquer la liste</span><span>▴</span>"
+      : "<span>Choisir une activité ou un exercice</span><span>▾&nbsp;·&nbsp;"+UNIFIED_ITEMS.length+" au total</span>";
+  }
+  if(wrap) wrap.style.display = open ? "block" : "none";
+  var dl=$("exDatalist");
+  if(dl) dl.innerHTML=UNIFIED_ITEMS.map(function(e){ return '<option value="'+esc(e.name)+'">'; }).join("");
+  var box=$("exList");
+  if(!open){
+    /* Repliée : aucune carte d'exercice n'est rendue, la page reste courte. */
+    if(box) box.innerHTML="";
+    $("exCount").textContent="";
+    renderUnifiedHistory();
+    return;
+  }
   var list=UNIFIED_ITEMS.filter(function(e){
     if(muscle && e.muscle!==muscle) return false;
     if(q && e.name.toLowerCase().indexOf(q)===-1 && e.muscle.toLowerCase().indexOf(q)===-1) return false;
     return true;
   });
   $("exCount").textContent=list.length+" activité"+(list.length>1?"s":"")+" / exercice"+(list.length>1?"s":"")+" — "+UNIFIED_ITEMS.length+" au total dans la liste.";
-  var box=$("exList");
   if(!list.length){ box.innerHTML='<div class="empty">Aucune activité ni exercice trouvé. Essaie un autre mot ou un autre muscle.</div>'; }
   else{
     box.innerHTML=list.map(function(e){
@@ -1409,6 +1437,10 @@ function selectUnified(name){
   var item=findUnified(name);
   if(!item) return;
   selectedUnifiedName=item.name;
+  /* Choix fait : on referme la liste déroulante pour retrouver une page courte. */
+  exListManual=false;
+  $("exSearch").value="";
+  $("exMuscle").value="";
   if(item.kind==="daily"){
     selectedActivity=item;
     $("dailyFormWrap").style.display="block";
@@ -1886,6 +1918,11 @@ $("groupForm").addEventListener("submit", async function(ev){
 /* ---------- Exercices : recherche + enregistrement ---------- */
 $("exSearch").addEventListener("input", renderExercisesUI);
 $("exMuscle").addEventListener("change", renderExercisesUI);
+$("exListToggle").addEventListener("click", function(){
+  exListManual=!exListManual;
+  renderExercisesUI();
+  if(exListManual) $("exSearch").focus();
+});
 $("exName").addEventListener("input", function(){
   var u=findUnified($("exName").value);
   if(u) selectUnified(u.name);
