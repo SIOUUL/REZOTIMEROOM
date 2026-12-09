@@ -12,97 +12,107 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
-    --bg:#f4f6f5; --card:#ffffff; --card2:#eef3f1; --text:#101613; --muted:#5d6b64;
-    --line:#dde5e1; --accent:#0e7a5f; --accent-soft:#dff2ea; --accent-text:#0a5c48;
-    --orange:#e85d2a; --orange-soft:#fdeadd; --blue:#2563eb; --blue-soft:#e3ebfd;
-    --purple:#7c3aed; --purple-soft:#efe7fd; --pink:#db2777; --pink-soft:#fbe3ef;
-    --gold:#b8860b; --gold-soft:#faf0d2; --danger:#c62828; --danger-soft:#fde8e8;
-    --ok:#0e7a5f; --shadow:0 1px 3px rgba(16,22,19,.06); --radius:18px;
+    --bg:#FFF6E8; --card:#FFFFFF; --card2:#FFF1D6; --text:#16130E; --muted:#6B6257;
+    --line:#16130E; --accent:#C8F542; --accent-ink:#16130E; --accent-soft:#EFFFC0;
+    --orange:#FF6B2C; --orange-soft:#FFE3D6; --blue:#2B6BFF; --blue-soft:#DCE8FF;
+    --purple:#7C4DFF; --purple-soft:#E9E0FF; --pink:#FF3D7F; --pink-soft:#FFDCEA;
+    --gold:#FFB800; --gold-soft:#FFF0BF; --danger:#D92D20; --danger-soft:#FDE8E6;
+    --ok:#1E7A34; --shadow:4px 4px 0 #16130E; --radius:22px;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#0e1210; --card:#171d1a; --card2:#1f2723; --text:#eef3f0; --muted:#9db0a6;
-      --line:#2a352f; --accent:#2fbf94; --accent-soft:#14352a; --accent-text:#7fe3c3;
-      --orange:#ff8a5c; --orange-soft:#3d2417; --blue:#7aa5ff; --blue-soft:#1d2c52;
-      --purple:#b79cff; --purple-soft:#2e2054; --pink:#ff8ac2; --pink-soft:#47203a;
-      --gold:#e8c35a; --gold-soft:#3d3413; --danger:#ff8a80; --danger-soft:#471d1d;
-      --ok:#2fbf94; --shadow:0 1px 3px rgba(0,0,0,.4);
+      --bg:#171712; --card:#23231C; --card2:#2E2E24; --text:#F5F1E6; --muted:#B0A892;
+      --line:#4A4636; --accent:#C8F542; --accent-ink:#16130E; --accent-soft:#33401A;
+      --orange:#FF8A50; --orange-soft:#452415; --blue:#7AA5FF; --blue-soft:#1D2C52;
+      --purple:#B79CFF; --purple-soft:#2E2054; --pink:#FF8AC2; --pink-soft:#47203A;
+      --gold:#E8C35A; --gold-soft:#3D3413; --danger:#FF8A80; --danger-soft:#471D1D;
+      --ok:#7FE3A8; --shadow:4px 4px 0 #000;
     }
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
-  body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);padding-bottom:48px}
-  button,[role="button"],select,input,textarea{font:inherit;min-height:44px}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:110px}
+  button,[role="button"],select,input,textarea{font:inherit;min-height:48px}
   button{cursor:pointer}
-  .wrap{max-width:1060px;margin:0 auto;padding:20px 16px 48px}
-  h1{font-size:clamp(26px,5vw,38px);line-height:1.08;margin:0;letter-spacing:-.02em;font-weight:800}
-  h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
-  h3{font-size:15px;margin:0}
+  .wrap{max-width:680px;margin:0 auto;padding:16px 16px 24px}
+  h1{font-size:clamp(28px,6vw,38px);line-height:1.05;margin:0;letter-spacing:-.02em;font-weight:900}
+  h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em;font-weight:800}
+  h3{font-size:16px;margin:0;font-weight:800}
   p{margin:0}
   .muted{color:var(--muted)}
   .small{font-size:13px}
-  .hero{padding:10px 2px 18px}
+  .hero{padding:12px 2px 16px}
   .hero p{margin-top:8px;max-width:56ch;line-height:1.55}
-  .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;position:sticky;top:10px;z-index:20;box-shadow:var(--shadow);overflow-x:auto;scrollbar-width:none}
-  .tabs::-webkit-scrollbar{display:none}
-  .tab{flex:1 0 auto;border:0;background:transparent;color:var(--muted);font-weight:700;font-size:14px;border-radius:999px;padding:10px 14px;min-height:44px;white-space:nowrap}
-  .tab[aria-selected="true"]{background:var(--accent);color:#fff}
-  @media(max-width:640px){.tabs{display:grid;grid-template-columns:1fr 1fr;border-radius:18px}.tab{white-space:normal}}
-  @media (prefers-color-scheme: dark){.tab[aria-selected="true"]{color:#06231a}}
-  .view{display:none;padding-top:20px}
+  .cog{font-size:20px;opacity:.55}
+  /* Bottom navigation : 5 onglets max, pouce-friendly */
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:4px;background:var(--card);border-top:2.5px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 0 rgba(22,19,14,.06)}
+  .tabs-inner{max-width:680px;margin:0 auto;display:flex;gap:4px;width:100%}
+  .tab{flex:1;border:0;background:transparent;color:var(--muted);font-weight:800;font-size:12px;border-radius:16px;padding:8px 2px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .tab .tab-ic{font-size:22px;line-height:1}
+  .tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+  .tab:active{transform:scale(.96)}
+  .view{display:none;padding-top:16px}
   .view.active{display:block}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .card{background:var(--card);border:2.5px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
   .grid{display:grid;gap:12px}
   .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
-  @media(max-width:760px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:420px){.g2{grid-template-columns:1fr 1fr}}
-  .kpi .num{font-size:clamp(22px,4vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
-  .kpi .lab{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:3px}
+  .kpi .num{font-size:clamp(24px,5vw,32px);font-weight:900;letter-spacing:-.02em;line-height:1.1}
+  .kpi .lab{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:3px}
   .kpi .sub{font-size:12px;color:var(--muted);margin-top:5px}
   .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:1px}
-  .sec{margin-top:22px}
+  .sec{margin-top:20px}
   .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-  label{font-size:13px;font-weight:700;display:block;margin-bottom:6px}
+  label{font-size:13px;font-weight:800;display:block;margin-bottom:6px}
   input[type="text"],input[type="email"],input[type="password"],input[type="number"],input[type="date"],select,textarea{
-    width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);padding:10px 12px;font-size:15px}
+    width:100%;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);padding:12px;font-size:16px}
   textarea{line-height:1.45;resize:vertical;word-break:break-all}
-  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  input:focus,select:focus,textarea:focus{outline:3px solid var(--accent);outline-offset:1px}
   .form-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:10px;align-items:end}
-  @media(max-width:760px){.form-grid{grid-template-columns:1fr 1fr}.form-grid .full{grid-column:1/-1}}
-  .btn{border:0;border-radius:12px;padding:11px 18px;font-weight:800;font-size:14.5px;background:var(--accent);color:#fff;min-height:46px}
-  @media (prefers-color-scheme: dark){.btn{color:#06231a}}
+  @media(max-width:640px){.form-grid{grid-template-columns:1fr 1fr}.form-grid .full{grid-column:1/-1}}
+  .btn{border:2.5px solid var(--line);border-radius:16px;padding:12px 18px;font-weight:900;font-size:15px;background:var(--accent);color:var(--accent-ink);min-height:52px;box-shadow:3px 3px 0 var(--line);transition:transform .08s ease, box-shadow .08s ease}
+  .btn:active{transform:translate(2px,2px) scale(.97);box-shadow:1px 1px 0 var(--line)}
   .btn.secondary{background:var(--card2);color:var(--text)}
-  .btn.ghost{background:transparent;color:var(--accent-text);border:1.5px solid var(--line)}
+  .btn.ghost{background:var(--card);color:var(--text);box-shadow:none}
   .btn.danger{background:var(--danger-soft);color:var(--danger)}
+  .btn.orange{background:var(--orange);color:#fff;border-color:var(--line)}
   .btn:disabled{opacity:.6;cursor:wait}
-  .btn:active{transform:scale(.98)}
   .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-  .chip{border:1.5px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700;min-height:40px}
-  .chip:active{background:var(--accent-soft)}
-  .entry{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .chip{border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:10px 14px;font-size:14px;font-weight:800;min-height:48px;box-shadow:2px 2px 0 var(--line)}
+  .chip:active{transform:translate(1px,1px) scale(.97);box-shadow:1px 1px 0 var(--line);background:var(--accent-soft)}
+  /* Juicy quick actions */
+  .quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media(max-width:420px){.quick-grid{grid-template-columns:repeat(2,1fr)}}
+  .quick-btn{border:2.5px solid var(--line);border-radius:18px;padding:14px 8px;min-height:72px;background:var(--card);color:var(--text);font-weight:900;font-size:15px;box-shadow:3px 3px 0 var(--line);transition:transform .08s ease, box-shadow .08s ease;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center}
+  .quick-btn .q-ic{font-size:22px}
+  .quick-btn:active{transform:translate(2px,2px) scale(.96);box-shadow:1px 1px 0 var(--line);background:var(--accent)}
+  .quick-btn.big{grid-column:span 1;background:var(--accent)}
+  .entry{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:2px solid var(--card2)}
   .entry:last-child{border-bottom:0}
-  .entry .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;flex:none}
+  .entry .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:20px;flex:none;border:2px solid var(--line)}
   .entry .grow{flex:1;min-width:0}
   .profile-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-  .avatar{width:68px;height:68px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:800;flex:none}
-  @media (prefers-color-scheme: dark){.avatar{color:#06231a}}
-  .feedback{font-size:13.5px;font-weight:700;color:var(--ok);min-height:20px;margin-top:8px}
+  .avatar{width:72px;height:72px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:28px;font-weight:900;flex:none;border:2.5px solid var(--line);overflow:hidden}
+  .avatar img,.avatar-img{width:100%;height:100%;object-fit:cover;display:block}
+  .avatar-sm{width:44px;height:44px;font-size:18px}
+  .feedback{font-size:14px;font-weight:800;color:var(--ok);min-height:20px;margin-top:8px}
   .feedback.err{color:var(--danger)}
-  .alert{display:none;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;line-height:1.5;margin-top:12px}
+  .alert{display:none;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.5;margin-top:12px;border:2px solid var(--line)}
   .alert.show{display:block}
   .alert.error{background:var(--danger-soft);color:var(--danger)}
-  .alert.ok{background:var(--accent-soft);color:var(--accent-text)}
+  .alert.ok{background:var(--accent-soft);color:var(--text)}
   .cmp-wrap{display:grid;gap:10px}
-  .cmp-row{display:grid;grid-template-columns:1.25fr 1fr 1fr .9fr;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+  .cmp-row{display:grid;grid-template-columns:1.25fr 1fr 1fr .9fr;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:13px 15px}
   .cmp-row.head{background:transparent;border:0;padding:2px 15px;box-shadow:none}
-  .cmp-row .stat{font-weight:700;font-size:14px}
-  .cmp-row .val{font-weight:800;font-size:16px}
+  .cmp-row .stat{font-weight:800;font-size:14px}
+  .cmp-row .val{font-weight:900;font-size:16px}
   .cmp-row .val.dim{font-weight:600;color:var(--muted)}
-  .win{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;margin-left:7px;vertical-align:2px}
-  .win.me{background:var(--accent-soft);color:var(--accent-text)}
+  .win{display:inline-block;font-size:11.5px;font-weight:900;border-radius:999px;padding:3px 9px;margin-left:7px;vertical-align:2px}
+  .win.me{background:var(--accent-soft);color:var(--text)}
   .win.friend{background:var(--orange-soft);color:var(--orange)}
   .win.eq{background:var(--card2);color:var(--muted)}
-  .gap{font-size:13px;color:var(--muted);font-weight:600}
+  .gap{font-size:13px;color:var(--muted);font-weight:700}
   .gap b{color:var(--text)}
   @media(max-width:640px){
     .cmp-row{grid-template-columns:1fr 1fr;row-gap:6px}
@@ -111,42 +121,46 @@
     .cmp-row .gapcell{grid-column:1/-1}
   }
   .score{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
-  .score .side{flex:1;min-width:130px;text-align:center;border-radius:14px;padding:16px 10px}
-  .score .big{font-size:36px;font-weight:800;line-height:1}
+  .score .side{flex:1;min-width:130px;text-align:center;border-radius:16px;padding:16px 10px;border:2px solid var(--line)}
+  .score .big{font-size:36px;font-weight:900;line-height:1}
   .bar-row{margin-bottom:14px}
-  .bar-row .bar-lab{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:6px;gap:8px}
-  .bar-track{height:12px;border-radius:999px;background:var(--card2);overflow:hidden;margin-bottom:5px}
+  .bar-row .bar-lab{display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:6px;gap:8px}
+  .bar-track{height:14px;border-radius:999px;background:var(--card2);overflow:hidden;margin-bottom:5px;border:2px solid var(--line)}
   .bar-fill{height:100%;border-radius:999px;transition:width .4s ease}
-  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;font-weight:700;margin-bottom:14px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;font-weight:800;margin-bottom:14px}
   table.mini{width:100%;border-collapse:collapse;font-size:14px}
-  table.mini th,table.mini td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}
+  table.mini th,table.mini td{padding:9px 8px;border-bottom:2px solid var(--card2);text-align:right}
   table.mini th:first-child,table.mini td:first-child{text-align:left}
   table.mini tr:last-child td{border-bottom:0}
-  .rec{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+  .rec{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:2px solid var(--card2);font-size:14.5px}
   .rec:last-child{border-bottom:0}
-  .rec b{font-weight:800;white-space:nowrap}
+  .rec b{font-weight:900;white-space:nowrap}
   .empty{padding:26px 16px;text-align:center;color:var(--muted);line-height:1.6}
   footer{margin-top:34px;text-align:center}
   .auth-box{max-width:460px;margin:40px auto 0}
   .auth-toggle{display:flex;gap:8px;margin-bottom:16px}
-  .auth-toggle button{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:12px;padding:10px;font-weight:800}
-  .auth-toggle button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .auth-toggle button{flex:1;border:2px solid var(--line);background:var(--card);color:var(--muted);border-radius:14px;padding:12px;font-weight:900}
+  .auth-toggle button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--line)}
   .field{margin-bottom:12px}
-  .friend{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--text)}
-  .friend:hover{border-color:var(--accent)}
+  .friend{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:2.5px solid var(--line);border-radius:16px;padding:12px 14px;color:var(--text);box-shadow:2px 2px 0 var(--line)}
+  .friend:active{transform:scale(.98)}
   .friend .avatar{width:44px;height:44px;font-size:18px}
-  .pill{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;background:var(--accent-soft);color:var(--accent-text)}
+  .pill{display:inline-block;font-size:11.5px;font-weight:900;border-radius:999px;padding:3px 9px;background:var(--accent-soft);color:var(--text);border:2px solid var(--line)}
   .pill.orange{background:var(--orange-soft);color:var(--orange)}
   .pill.grey{background:var(--card2);color:var(--muted)}
-  .progress{height:12px;border-radius:999px;background:var(--card2);overflow:hidden}
+  .progress{height:14px;border-radius:999px;background:var(--card2);overflow:hidden;border:2px solid var(--line)}
   .progress > div{height:100%;border-radius:999px;background:var(--accent);transition:width .4s ease}
   .progress > div.done{background:var(--gold)}
-  .quest{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
-  .quest.done{border-color:var(--gold);background:var(--gold-soft)}
-  .ex-item{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .quest{border:2.5px solid var(--line);border-radius:18px;padding:14px;background:var(--card);box-shadow:3px 3px 0 var(--line)}
+  .quest.done{border-color:var(--line);background:var(--gold-soft)}
+  .ex-item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:2px solid var(--card2);cursor:pointer}
   .ex-item:last-child{border-bottom:0}
   .ex-item .grow{flex:1;min-width:0}
-  .badge-done{display:inline-block;font-weight:800;font-size:12px;background:var(--gold-soft);color:var(--gold);border-radius:999px;padding:4px 10px}
+  .badge-done{display:inline-block;font-weight:900;font-size:12px;background:var(--gold-soft);color:var(--text);border:2px solid var(--line);border-radius:999px;padding:4px 10px}
+  .pseudo-big{font-size:26px;font-weight:900;letter-spacing:-.01em}
+  .subtabs{display:flex;gap:8px;margin-bottom:14px}
+  .subtabs button{flex:1;border:2px solid var(--line);background:var(--card);color:var(--muted);border-radius:14px;padding:10px;font-weight:900;min-height:48px}
+  .subtabs button.on{background:var(--accent);color:var(--accent-ink)}
   @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
@@ -156,7 +170,7 @@
   <!-- ============ AUTH ============ -->
   <div id="authView">
     <header class="hero" style="text-align:center">
-      <h1>🏃 REZOTIMEROOM</h1>
+      <h1>🏃 REZOTIMEROOM <span class="cog">⚙️</span></h1>
       <p class="muted" style="margin:8px auto 0">Suivi sport entre amis, avec un vrai compte. Tes stats te suivent sur ton téléphone et ton PC.</p>
     </header>
     <div class="card auth-box">
@@ -221,25 +235,59 @@
   <header class="hero">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
       <div>
-        <h1>🏃 REZOTIMEROOM</h1>
-        <p class="muted">Salut <strong id="helloName">—</strong> 👋 Note tes pas, pompes, squats, courses et séances en quelques secondes. Tes stats sont synchronisées avec ton compte.</p>
+        <h1>🏃 REZOTIMEROOM <span class="cog">⚙️</span></h1>
+        <p class="muted">Tes stats te suivent sur ton téléphone et ton PC.</p>
       </div>
       <button class="btn ghost" id="signOutBtn" type="button">Se déconnecter</button>
     </div>
   </header>
 
-  <nav class="tabs" role="tablist" aria-label="Navigation principale">
-    <button class="tab" role="tab" aria-selected="true" data-view="today">Saisie</button>
-    <button class="tab" role="tab" aria-selected="false" data-view="stats">Stats</button>
-    <button class="tab" role="tab" aria-selected="false" data-view="exercices">Exercices</button>
-    <button class="tab" role="tab" aria-selected="false" data-view="amis">Amis</button>
-    <button class="tab" role="tab" aria-selected="false" data-view="groupes">Groupes</button>
-    <button class="tab" role="tab" aria-selected="false" data-view="quetes">Quêtes</button>
-    <button class="tab" role="tab" aria-selected="false" data-view="profil">Profil</button>
-  </nav>
+  <nav class="tabs" role="tablist" aria-label="Navigation principale"><div class="tabs-inner">
+    <button class="tab" role="tab" aria-selected="true" data-view="accueil"><span class="tab-ic">🏠</span>Accueil</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="exos"><span class="tab-ic">🏋️</span>Exos</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="stats"><span class="tab-ic">📊</span>Stats</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="social"><span class="tab-ic">👥</span>Social</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="profil"><span class="tab-ic">👤</span>Profil</button>
+  </div></nav>
 
-  <!-- ============ SAISIE ============ -->
-  <section class="view active" id="view-today">
+  <!-- ============ ACCUEIL ============ -->
+  <section class="view active" id="view-accueil">
+    <div class="card">
+      <div class="profile-head">
+        <div class="avatar" id="homeAvatar">R</div>
+        <div style="flex:1;min-width:180px">
+          <p class="muted small" id="homeDate"></p>
+          <h2 style="font-size:24px">Salut <span id="helloName">—</span> 👋</h2>
+          <p class="muted small" style="margin-top:4px">Qu'est-ce qu'on bouge aujourd'hui ? <span class="cog">⚙️</span></p>
+        </div>
+      </div>
+      <div class="grid g3" id="homeStats" style="margin-top:16px"></div>
+    </div>
+    <div class="card sec">
+      <div class="sec-head"><h2>🎯 Quêtes du jour</h2><button class="btn ghost" type="button" data-goto="quetes" style="min-height:44px;padding:8px 14px">Voir toutes les quêtes →</button></div>
+      <div class="grid g2" id="homeQuests"></div>
+    </div>
+    <div class="card sec">
+      <h2>⚡ Ajout rapide — aujourd'hui</h2>
+      <p class="muted small" style="margin-bottom:12px">Un tap = ajouté et enregistré tout de suite dans Supabase.</p>
+      <div class="quick-grid" id="quickActions">
+        <button class="quick-btn big" type="button" data-quick-auto="steps:1000"><span class="q-ic">🚶</span>+1 000 pas</button>
+        <button class="quick-btn" type="button" data-quick-auto="pushups:10"><span class="q-ic">💪</span>+10 pompes</button>
+        <button class="quick-btn" type="button" data-quick-auto="squats:10"><span class="q-ic">🦵</span>+10 squats</button>
+        <button class="quick-btn" type="button" data-quick-auto="abs:10"><span class="q-ic">🔥</span>+10 abdos</button>
+        <button class="quick-btn" type="button" data-quick-auto="running_km:1"><span class="q-ic">🏃</span>+1 km course</button>
+        <button class="quick-btn" type="button" data-quick-auto="sessions:1"><span class="q-ic">🏋️</span>+1 séance</button>
+      </div>
+      <div class="feedback" id="homeFeedback" aria-live="polite"></div>
+    </div>
+    <div class="card sec">
+      <div class="sec-head"><h2>🔁 Tes exos les plus fréquents</h2><button class="btn ghost" type="button" data-goto="exos" style="min-height:44px;padding:8px 14px">Tous les exos →</button></div>
+      <div id="frequentExos"></div>
+    </div>
+  </section>
+
+  <!-- ============ EXOS (Saisie + Exercices fusionnés) ============ -->
+  <section class="view" id="view-exos">
     <div class="grid g4" id="todayKpis"></div>
     <div class="card sec">
       <h2>Ajouter une activité</h2>
@@ -292,49 +340,7 @@
       <div class="sec-head" style="margin-bottom:2px"><h2>Historique récent</h2><span class="muted small" id="histCount"></span></div>
       <div id="history"></div>
     </div>
-  </section>
-
-  <!-- ============ STATS ============ -->
-  <section class="view" id="view-stats">
-    <div class="grid g4" id="statsTotals"></div>
-    <div class="sec">
-      <div class="sec-head"><h2>Pas des 7 derniers jours</h2><span class="muted small" id="weekAvg"></span></div>
-      <div class="card" id="weekChart"></div>
-    </div>
-    <div class="grid g2 sec">
-      <div class="card">
-        <h2 style="margin-bottom:8px">📊 Moyennes &amp; régularité</h2>
-        <div id="avgList"></div>
-      </div>
-      <div class="card">
-        <h2 style="margin-bottom:8px">🏆 Records personnels</h2>
-        <div id="recordList"></div>
-      </div>
-    </div>
     <div class="card sec">
-      <h2>Détail par jour — 7 derniers jours</h2>
-      <div style="overflow-x:auto">
-      <table class="mini" id="dayTable">
-        <thead><tr><th>Jour</th><th>Pas</th><th>Pompes</th><th>Squats</th><th>Abdos</th><th>Course</th><th>Séances</th></tr></thead>
-        <tbody></tbody>
-      </table>
-      </div>
-    </div>
-    <div class="card sec">
-      <h2>Répartition des répétitions</h2>
-      <p class="muted small" style="margin-bottom:12px">Part de chaque exercice dans ton total de répétitions (pompes + squats + abdos).</p>
-      <div id="repartChart"></div>
-    </div>
-    <div class="card sec">
-      <h2>🏋️ Records par exercice (avec poids)</h2>
-      <p class="muted small" style="margin-bottom:12px">Tes meilleurs poids, répétitions et volumes pour chaque exercice enregistré dans l'onglet Exercices.</p>
-      <div id="exRecords"></div>
-    </div>
-  </section>
-
-  <!-- ============ EXERCICES ============ -->
-  <section class="view" id="view-exercices">
-    <div class="card">
       <h2>🔍 Rechercher un exercice</h2>
       <p class="muted" style="line-height:1.55;margin-bottom:14px">Plus de 60 exercices, par muscle. Tape un nom ou choisis un muscle, puis clique sur l'exercice pour l'enregistrer avec son poids.</p>
       <div class="form-grid" style="grid-template-columns:2fr 1fr">
@@ -397,8 +403,51 @@
     </div>
   </section>
 
-  <!-- ============ AMIS ============ -->
-  <section class="view" id="view-amis">
+  <!-- ============ STATS ============ -->
+  <section class="view" id="view-stats">
+    <div class="grid g4" id="statsTotals"></div>
+    <div class="sec">
+      <div class="sec-head"><h2>Pas des 7 derniers jours</h2><span class="muted small" id="weekAvg"></span></div>
+      <div class="card" id="weekChart"></div>
+    </div>
+    <div class="grid g2 sec">
+      <div class="card">
+        <h2 style="margin-bottom:8px">📊 Moyennes &amp; régularité</h2>
+        <div id="avgList"></div>
+      </div>
+      <div class="card">
+        <h2 style="margin-bottom:8px">🏆 Records personnels</h2>
+        <div id="recordList"></div>
+      </div>
+    </div>
+    <div class="card sec">
+      <h2>Détail par jour — 7 derniers jours</h2>
+      <div style="overflow-x:auto">
+      <table class="mini" id="dayTable">
+        <thead><tr><th>Jour</th><th>Pas</th><th>Pompes</th><th>Squats</th><th>Abdos</th><th>Course</th><th>Séances</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      </div>
+    </div>
+    <div class="card sec">
+      <h2>Répartition des répétitions</h2>
+      <p class="muted small" style="margin-bottom:12px">Part de chaque exercice dans ton total de répétitions (pompes + squats + abdos).</p>
+      <div id="repartChart"></div>
+    </div>
+    <div class="card sec">
+      <h2>🏋️ Records par exercice (avec poids)</h2>
+      <p class="muted small" style="margin-bottom:12px">Tes meilleurs poids, répétitions et volumes pour chaque exercice enregistré dans l'onglet Exos.</p>
+      <div id="exRecords"></div>
+    </div>
+  </section>
+
+  <!-- ============ SOCIAL (Amis + Groupes) ============ -->
+  <section class="view" id="view-social">
+    <div class="subtabs" role="tablist" aria-label="Social">
+      <button type="button" class="on" data-social="amis">👥 Amis</button>
+      <button type="button" data-social="groupes">🏆 Groupes</button>
+    </div>
+    <div id="social-amis">
     <div class="card">
       <h2>👥 Mes amis</h2>
       <p class="muted" style="line-height:1.55;margin-bottom:14px">Recherche un ami par son pseudo, envoie-lui une demande, et comparez vos stats directement en cliquant sur son nom.</p>
@@ -424,10 +473,8 @@
       <p class="muted small" id="friendsCount"></p>
     </div>
     <div id="friendDuel"></div>
-  </section>
-
-  <!-- ============ GROUPES ============ -->
-  <section class="view" id="view-groupes">
+    </div>
+    <div id="social-groupes" style="display:none">
     <div class="card">
       <h2>🏆 Créer un groupe</h2>
       <p class="muted" style="line-height:1.55;margin-bottom:14px">Crée un groupe avec tes amis pour vous comparer chaque semaine et chaque mois.</p>
@@ -445,6 +492,7 @@
       <p class="muted small" id="groupsCount"></p>
     </div>
     <div id="groupDetail"></div>
+    </div>
   </section>
 
   <!-- ============ QUÊTES ============ -->
@@ -501,23 +549,22 @@
       <div class="profile-head">
         <div class="avatar" id="avatar">R</div>
         <div style="flex:1;min-width:200px">
-          <label for="nameInput">Ton prénom ou pseudo</label>
-          <input type="text" id="nameInput" maxlength="24" autocomplete="off">
-          <p class="muted small" style="margin-top:6px">Ce nom apparaît dans la liste des amis et dans les classements de groupe.</p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
-            <button class="btn" id="saveNameBtn" type="button">Enregistrer le pseudo</button>
-          </div>
+          <div class="pseudo-big" id="profileName">—</div>
+          <p class="muted small" style="margin-top:4px">Ton pseudo, choisi à la création de ton compte. Il ne peut pas être modifié.</p>
           <p class="muted small" style="margin-top:8px" id="profileEmail"></p>
-          <p class="muted small" style="margin-top:4px">🔗 Profil lié à ton compte</p>
-          <p class="muted small" style="margin-top:8px;display:none" id="profilePrompt"></p>
-          <div class="feedback" id="nameFeedback" aria-live="polite"></div>
+          <p class="muted small" style="margin-top:4px">🔗 Profil lié à ton compte <span class="cog">⚙️</span></p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+            <input type="file" id="avatarInput" accept="image/*" hidden>
+            <button class="btn" id="changeAvatarBtn" type="button">📸 Changer ma photo</button>
+          </div>
+          <div class="feedback" id="avatarFeedback" aria-live="polite"></div>
         </div>
       </div>
       <div class="grid g3" id="profileKpis" style="margin-top:18px"></div>
     </div>
     <div class="card sec">
       <h2>Compte</h2>
-      <p class="muted" style="line-height:1.55">Connecté avec ton compte REZOTIMEROOM. Tes données sont synchronisées entre ton téléphone et ton PC.</p>
+      <p class="muted" style="line-height:1.55">Connecté avec ton compte REZOTIMEROOM. Tes données et ta photo sont synchronisées entre ton téléphone et ton PC.</p>
       <div style="margin-top:12px"><button class="btn danger" id="signOutBtn2" type="button">Se déconnecter</button></div>
     </div>
   </section>
@@ -621,6 +668,8 @@ function findExercise(name){
 /* ---------- État ---------- */
 var currentUser = null;
 var myUsername = "Moi";
+var myAvatarUrl = null;
+var friendAvatars = {};
 var hasSavedUsername = false; /* vrai quand un pseudo est bien enregistré dans profiles */
 var selectedDate = todayStr();
 var selectedVals = {steps:0, pushups:0, squats:0, abs:0, running_km:0, sessions:0};
@@ -801,21 +850,26 @@ function renderToday(){
       '<div class="grow"><strong>'+esc(parts||"—")+'</strong><div class="muted small">'+fmtDateFr(r.entry_date)+'</div></div></div>';
   }).join("");
 }
-function renderProfile(){
-  $("avatar").textContent=(myUsername.trim()[0]||"R").toUpperCase();
-  $("helloName").textContent=myUsername;
-  if(document.activeElement!==$("nameInput")) $("nameInput").value=myUsername;
-  $("profileEmail").textContent=currentUser ? ("Connecté : "+currentUser.email) : "";
-  var prompt=$("profilePrompt");
-  if(prompt){
-    if(currentUser && !hasSavedUsername){
-      prompt.style.display="block";
-      prompt.textContent="Choisis ton pseudo une fois, il sera enregistré sur ton compte et retrouvé sur téléphone et PC.";
-    }else{
-      prompt.style.display="none";
-      prompt.textContent="";
-    }
+function avatarFor(id, username){
+  var url = (currentUser && id===currentUser.id) ? myAvatarUrl : (friendAvatars[id]||null);
+  var initial = ((username||"?").trim()[0]||"?").toUpperCase();
+  if(url) return '<img class="avatar avatar-sm" src="'+esc(url)+'" alt="">';
+  return '<span class="avatar avatar-sm">'+esc(initial)+'</span>';
+}
+function renderAvatarInto(el, username){
+  if(!el) return;
+  if(myAvatarUrl){
+    el.innerHTML='<img class="avatar-img" src="'+esc(myAvatarUrl)+'" alt="Photo de profil">';
+  }else{
+    el.textContent=(myUsername.trim()[0]||"R").toUpperCase();
   }
+}
+function renderProfile(){
+  renderAvatarInto($("avatar"), myUsername);
+  renderAvatarInto($("homeAvatar"), myUsername);
+  $("helloName").textContent=myUsername;
+  var pn=$("profileName"); if(pn) pn.textContent=myUsername;
+  $("profileEmail").textContent=currentUser ? ("Connecté : "+currentUser.email) : "";
   var s=myStats();
   var cards=[
     ["🚶", fmt(s.totals.steps), "Pas au total"],
@@ -828,6 +882,84 @@ function renderProfile(){
   $("profileKpis").innerHTML=cards.map(function(c){
     return '<div class="card kpi" style="box-shadow:none"><div class="num">'+c[0]+" "+c[1]+'</div><div class="lab">'+c[2]+'</div></div>';
   }).join("");
+}
+function renderHome(){
+  var hd=$("homeDate"); if(hd) hd.textContent=new Date().toLocaleDateString("fr-FR",{weekday:"long", day:"numeric", month:"long"});
+  var s=myStats();
+  var hs=$("homeStats");
+  if(hs){
+    var today=s.perDay[todayStr()]||{};
+    var weekSteps=0; for(var i=6;i>=0;i--){ var ds=dstr(addDays(new Date(),-i)); weekSteps+=Number((s.perDay[ds]||{}).steps||0); }
+    hs.innerHTML=[
+      ["🚶", fmt(Number(today.steps||0)), "Pas aujourd'hui"],
+      ["🔥", fmt(s.currentStreak)+" j", "Série en cours"],
+      ["📊", fmt(weekSteps), "Pas cette semaine"]
+    ].map(function(c){ return '<div class="card kpi" style="box-shadow:none"><div class="num">'+c[0]+" "+c[1]+'</div><div class="lab">'+c[2]+'</div></div>'; }).join("");
+  }
+  var hq=$("homeQuests");
+  if(hq){
+    var ranked=PREDEFINED_QUESTS.map(function(q){ var cur=questProgress(q); return {q:q, cur:cur, pct:Math.min(100, Math.round(cur/q.target*100))}; });
+    ranked.sort(function(a,b){ return b.pct-a.pct; });
+    var top=ranked.slice(0,3);
+    hq.innerHTML=top.map(function(x){
+      var done=x.cur>=x.q.target;
+      return '<div class="quest'+(done?" done":"")+'"><h3>'+esc(x.q.title)+'</h3>'+
+        '<p class="muted small" style="margin:6px 0 10px;line-height:1.5">'+esc(x.q.desc)+'</p>'+
+        '<div class="progress"><div class="'+(done?"done":"")+'" style="width:'+x.pct+'%"></div></div>'+
+        '<p class="small" style="margin-top:8px;font-weight:800">'+fmt(x.cur,true)+' / '+fmt(x.q.target,true)+' • '+x.pct+' %</p></div>';
+    }).join("");
+  }
+  renderFrequentExos();
+}
+function renderFrequentExos(){
+  var box=$("frequentExos"); if(!box) return;
+  if(!exLogs.length){ box.innerHTML='<div class="empty">Aucun exercice enregistré pour le moment.<br>Va dans Exos pour enregistrer ton premier exercice avec poids.</div>'; return; }
+  var counts={}, last={};
+  exLogs.forEach(function(l){
+    counts[l.exercise_name]=(counts[l.exercise_name]||0)+1;
+    if(!last[l.exercise_name] || (l.entry_date||"")>=(last[l.exercise_name].entry_date||"")) last[l.exercise_name]=l;
+  });
+  var names=Object.keys(counts).sort(function(a,b){ return counts[b]-counts[a]; }).slice(0,4);
+  box.innerHTML=names.map(function(n){
+    var l=last[n]; var ex=findExercise(n);
+    var wTxt=Number(l.weight_kg||0)>0 ? fmt(l.weight_kg,true)+" kg"+(ex && ex.perHand ? " / main" : "")+" • " : "";
+    return '<div class="entry"><div class="ic" style="background:var(--accent-soft)">🏋️</div><div class="grow"><strong>'+esc(n)+'</strong><div class="muted small">Dernière fois : '+wTxt+fmt(l.reps)+' reps × '+fmt(l.sets)+' séries • '+counts[n]+' fois</div></div>'+
+      '<button class="btn" type="button" data-freq="'+esc(n)+'">＋ Refaire</button></div>';
+  }).join("");
+  box.querySelectorAll("[data-freq]").forEach(function(b){
+    b.addEventListener("click", async function(){ await logFrequentExercise(b.getAttribute("data-freq")); });
+  });
+}
+async function logFrequentExercise(name){
+  var l=null;
+  exLogs.forEach(function(x){ if(x.exercise_name===name && (!l || (x.entry_date||"")>=(l.entry_date||""))) l=x; });
+  if(!l) return;
+  var fb=$("homeFeedback");
+  try{
+    var ex=findExercise(name);
+    var ins=await supabaseClient.from("exercise_logs").insert({user_id:currentUser.id, exercise_name:name, muscle_group:ex?ex.muscle:"Autre", weight_kg:Number(l.weight_kg||0), reps:Number(l.reps||0), sets:Number(l.sets||0), entry_date:todayStr()});
+    if(ins.error) throw ins.error;
+    await loadExLogs(); renderAll();
+    fb.textContent="✅ Enregistré : "+name+" — "+fmt(l.weight_kg,true)+" kg × "+fmt(l.reps)+" reps × "+fmt(l.sets)+" séries.";
+    fb.className="feedback";
+  }catch(err){ fb.textContent="⚠️ "+friendlyError(err); fb.className="feedback err"; }
+}
+async function quickAddToday(key, amount){
+  if(!currentUser) return;
+  var fb=$("homeFeedback");
+  try{
+    var today=todayStr();
+    var row=allRows.find(function(r){ return r.entry_date===today; });
+    var vals={steps:0,pushups:0,squats:0,abs:0,running_km:0,sessions:0};
+    if(row) COLS.forEach(function(c){ vals[c]=Number(row[c]||0); });
+    vals[key]=Math.round((Number(vals[key]||0)+amount)*10)/10;
+    var payload={user_id:currentUser.id, entry_date:today, steps:Math.round(vals.steps), pushups:Math.round(vals.pushups), squats:Math.round(vals.squats), abs:Math.round(vals.abs), running_km:Number(vals.running_km)||0, sessions:Math.round(vals.sessions)};
+    var res=await supabaseClient.from("daily_stats").upsert(payload, {onConflict:"user_id,entry_date"}).select().single();
+    if(res.error) throw res.error;
+    await loadMyData(); renderAll();
+    fb.textContent="✅ +"+fmtVal(key, amount)+" ajoutés pour aujourd'hui et enregistrés !";
+    fb.className="feedback";
+  }catch(err){ fb.textContent="⚠️ "+friendlyError(err); fb.className="feedback err"; }
 }
 function barChartSVG(labels, values, color){
   var max=Math.max.apply(null, values.concat([1]));
@@ -916,7 +1048,7 @@ function renderExRecords(){
 }
 function renderAll(){
   loadSelectedDay();
-  renderProfile(); renderStats(); renderFriendsUI(); renderGroupsUI(); renderExercisesUI(); renderQuestsUI();
+  renderProfile(); renderStats(); renderFriendsUI(); renderGroupsUI(); renderExercisesUI(); renderQuestsUI(); renderHome();
 }
 
 /* ---------- Comparaison (duel ami) ---------- */
@@ -1017,7 +1149,7 @@ function renderFriendsUI(){
   if(!inBox) return;
   var inc=incomingRequests();
   inBox.innerHTML = inc.length ? inc.map(function(f){
-    return '<div class="entry"><div class="avatar" style="width:44px;height:44px;font-size:18px">'+esc((usernameOf(f.requester_id).trim()[0]||"?").toUpperCase())+'</div>'+
+    return '<div class="entry">'+avatarFor(f.requester_id, usernameOf(f.requester_id))+
       '<div class="grow"><strong>'+esc(usernameOf(f.requester_id))+'</strong><div class="muted small">veut être ton ami</div></div>'+
       '<button class="btn" type="button" data-accept="'+f.id+'">Accepter</button> '+
       '<button class="btn ghost" type="button" data-refuse="'+f.id+'">Refuser</button></div>';
@@ -1031,7 +1163,7 @@ function renderFriendsUI(){
   $("friendsCount").textContent = accFriends.length ? accFriends.length+" ami"+(accFriends.length>1?"s":"")+" — clique sur un ami pour comparer vos totaux." : "Aucun ami pour l'instant. Recherche un ami par son pseudo ci-dessus.";
   list.innerHTML = accFriends.length ? accFriends.map(function(f){
     var initial=((f.username||"?").trim()[0]||"?").toUpperCase();
-    return '<button class="friend" type="button" data-friend="'+f.id+'"><span class="avatar">'+esc(initial)+'</span><span style="flex:1;min-width:0"><strong>'+esc(f.username||"Ami")+'</strong><br><span class="muted small">Cliquer pour comparer</span></span><span>⚔️</span></button>';
+    return '<button class="friend" type="button" data-friend="'+f.id+'">'+avatarFor(f.id, f.username)+'<span style="flex:1;min-width:0"><strong>'+esc(f.username||"Ami")+'</strong><br><span class="muted small">Cliquer pour comparer</span></span><span>⚔️</span></button>';
   }).join("") : '<div class="empty">Aucun ami pour le moment.<br>Partage-leur l\u2019adresse de l\u2019app : ils créent un compte, puis tu les trouves ici.</div>';
   list.querySelectorAll("[data-friend]").forEach(function(b){
     b.addEventListener("click", function(){ compareWithFriend(b.getAttribute("data-friend")); });
@@ -1078,7 +1210,7 @@ async function searchFriends(){
       : pendingTo.has(p.id) ? '<span class="pill orange">Demande envoyée</span>'
       : pendingFrom.has(p.id) ? '<span class="pill orange">Demande reçue — vois ci-dessous</span>'
       : '<button class="btn" type="button" data-add-friend="'+p.id+'">＋ Ajouter</button>';
-    return '<div class="entry"><div class="avatar" style="width:44px;height:44px;font-size:18px">'+esc(((p.username||"?").trim()[0]||"?").toUpperCase())+'</div><div class="grow"><strong>'+esc(p.username||"Ami")+'</strong></div>'+state+'</div>';
+    return '<div class="entry">'+avatarFor(p.id, p.username)+'<div class="grow"><strong>'+esc(p.username||"Ami")+'</strong></div>'+state+'</div>';
   }).join("");
   box.querySelectorAll("[data-add-friend]").forEach(function(b){
     b.addEventListener("click", async function(){
@@ -1131,12 +1263,12 @@ async function renderGroupDetail(){
   function leaderboard(from, label){
     var ranked=members.map(function(mem){
       var s=totalsFor(mem.id, from);
-      return {name:mem.username||"Ami", total:s.totalReps + s.totals.steps, steps:s.totals.steps, pushups:s.totals.pushups, sessions:s.totals.sessions, running:s.totals.running_km};
+      return {id:mem.id, name:mem.username||"Ami", total:s.totalReps + s.totals.steps, steps:s.totals.steps, pushups:s.totals.pushups, sessions:s.totals.sessions, running:s.totals.running_km};
     }).sort(function(a,b){ return b.total-a.total; });
     var html='<h3 style="margin:14px 0 8px">'+label+'</h3>';
     html+='<table class="mini"><thead><tr><th>#</th><th>Membre</th><th>Pas</th><th>Pompes</th><th>Séances</th><th>Course</th></tr></thead><tbody>';
     ranked.forEach(function(r,i){
-      html+='<tr><td><strong>'+(i+1)+'</strong></td><td><strong>'+esc(r.name)+'</strong>'+(r.name===myUsername?' <span class="pill">toi</span>':'')+'</td><td>'+fmt(r.steps)+'</td><td>'+fmt(r.pushups)+'</td><td>'+fmt(r.sessions)+'</td><td>'+fmt(r.running,true)+' km</td></tr>';
+      html+='<tr><td><strong>'+(i+1)+'</strong></td><td><span style="display:inline-flex;align-items:center;gap:8px">'+avatarFor(r.id, r.name)+'<strong>'+esc(r.name)+'</strong>'+(r.name===myUsername?' <span class="pill">toi</span>':'')+'</span></td><td>'+fmt(r.steps)+'</td><td>'+fmt(r.pushups)+'</td><td>'+fmt(r.sessions)+'</td><td>'+fmt(r.running,true)+' km</td></tr>';
     });
     html+='</tbody></table>';
     return html;
@@ -1276,6 +1408,7 @@ async function loadProfile(){
     if(res.data && res.data.username && String(res.data.username).trim()){
       myUsername=String(res.data.username).trim();
       hasSavedUsername=true;
+      myAvatarUrl=res.data.avatar_url||null;
       return;
     }
     /* Pas de ligne de profil, ou pseudo vide : on utilise le pseudo de
@@ -1293,7 +1426,16 @@ async function loadProfile(){
     console.warn("Profil non chargé, pseudo temporaire utilisé :", err);
     myUsername=fallback;
     hasSavedUsername=false;
+    myAvatarUrl=null;
   }
+}
+async function loadFriendAvatars(){
+  try{
+    var r=await supabaseClient.from("profiles").select("id, avatar_url");
+    if(r.error) throw r.error;
+    friendAvatars={};
+    (r.data||[]).forEach(function(p){ if(p.avatar_url) friendAvatars[p.id]=p.avatar_url; });
+  }catch(e){ /* colonne avatar_url pas encore créée : on ignore, initiales affichées */ }
 }
 async function loadFriendsData(){
   var res=await supabaseClient.from("profiles").select("id, username").order("username", {ascending:true});
@@ -1304,6 +1446,7 @@ async function loadFriendsData(){
     if(String(fr.error.message||"").indexOf("does not exist")!==-1){ friendships=[]; }
     else throw fr.error;
   } else friendships=fr.data||[];
+  await loadFriendAvatars();
 }
 async function loadGroupsData(){
   var g=await supabaseClient.from("groups").select("*").order("created_at", {ascending:false});
@@ -1492,7 +1635,7 @@ $("resetForm").addEventListener("submit", async function(ev){
 
 async function signOut(){
   await supabaseClient.auth.signOut();
-  currentUser=null; hasSavedUsername=false; allRows=[]; exLogs=[]; friends=[]; friendships=[]; myGroups=[]; groupMembers=[]; customQuests=[]; selectedRowId=null;
+  currentUser=null; hasSavedUsername=false; myAvatarUrl=null; friendAvatars={}; allRows=[]; exLogs=[]; friends=[]; friendships=[]; myGroups=[]; groupMembers=[]; customQuests=[]; selectedRowId=null;
   selectedDate=todayStr();
   selectedVals={steps:0,pushups:0,squats:0,abs:0,running_km:0,sessions:0};
   showAuth();
@@ -1515,7 +1658,7 @@ supabaseClient.auth.onAuthStateChange(function(event, session){
 function addToSelected(key, amount){
   selectedVals[key]=Math.round((Number(selectedVals[key]||0)+amount)*10)/10;
   setDirty(true);
-  renderToday(); renderStats(); renderProfile(); renderQuestsUI();
+  renderToday(); renderStats(); renderProfile(); renderQuestsUI(); renderHome();
 }
 async function saveSelected(){
   if(!currentUser) return;
@@ -1573,22 +1716,64 @@ document.querySelectorAll("[data-quick]").forEach(function(chip){
   });
 });
 
-/* ---------- Profil : pseudo ---------- */
-$("saveNameBtn").addEventListener("click", async function(){
-  var name=$("nameInput").value.trim();
-  if(!name){ alert("Choisis un pseudo."); return; }
-  var btn=$("saveNameBtn"); btn.disabled=true; btn.textContent="Enregistrement…";
+/* ---------- Profil : photo de profil (synchro compte) ---------- */
+$("changeAvatarBtn").addEventListener("click", function(){ $("avatarInput").click(); });
+$("avatarInput").addEventListener("change", async function(){
+  var file=this.files && this.files[0];
+  var fb=$("avatarFeedback");
+  if(!file) return;
+  if(file.type.indexOf("image/")!==0){ fb.textContent="Choisis une image (photo)."; fb.className="feedback err"; return; }
+  fb.textContent="⏳ Redimensionnement de ta photo…"; fb.className="feedback";
   try{
-    var res=await supabaseClient.from("profiles").upsert({id:currentUser.id, username:name}, {onConflict:"id"});
-    if(res.error) throw res.error;
-    myUsername=name;
-    hasSavedUsername=true;
-    try{ await loadFriendsData(); }catch(e){ console.warn("Amis non rechargés :", e); }
+    var dataUrl=await new Promise(function(resolve, reject){
+      var reader=new FileReader();
+      reader.onload=function(){
+        var img=new Image();
+        img.onload=function(){
+          var max=256, w=img.width, h=img.height, scale=Math.min(1, max/Math.max(w,h));
+          var cw=Math.round(w*scale), ch=Math.round(h*scale);
+          var cv=document.createElement("canvas"); cv.width=cw; cv.height=ch;
+          cv.getContext("2d").drawImage(img, 0, 0, cw, ch);
+          resolve(cv.toDataURL("image/jpeg", 0.8));
+        };
+        img.onerror=function(){ reject(new Error("Image illisible.")); };
+        img.src=reader.result;
+      };
+      reader.onerror=function(){ reject(new Error("Lecture de l'image impossible.")); };
+      reader.readAsDataURL(file);
+    });
+    var up=await supabaseClient.from("profiles").upsert({id:currentUser.id, username:myUsername, avatar_url:dataUrl}, {onConflict:"id"});
+    if(up.error) throw up.error;
+    myAvatarUrl=dataUrl;
     renderAll();
-    var fb=$("nameFeedback");
-    if(fb){ fb.textContent="✅ Pseudo enregistré sur ton compte."; fb.className="feedback"; }
-  }catch(err){ alert(friendlyError(err)); }
-  finally{ btn.disabled=false; btn.textContent="Enregistrer le pseudo"; }
+    fb.textContent="✅ Photo de profil enregistrée sur ton compte — visible sur téléphone et PC.";
+    fb.className="feedback";
+  }catch(err){
+    var msg=friendlyError(err);
+    if(String(err.message||"").indexOf("avatar_url")!==-1) msg="La colonne avatar_url n'existe pas encore : exécute le fichier supabase-avatar.sql dans Supabase (SQL Editor), puis réessaie.";
+    fb.textContent="⚠️ "+msg; fb.className="feedback err";
+  }finally{
+    this.value="";
+  }
+});
+
+/* ---------- Accueil : actions rapides (auto-save aujourd'hui) ---------- */
+document.querySelectorAll("[data-quick-auto]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var parts=b.getAttribute("data-quick-auto").split(":");
+    quickAddToday(parts[0], Number(parts[1]));
+  });
+});
+document.querySelectorAll("[data-goto]").forEach(function(b){
+  b.addEventListener("click", function(){ goTo(b.getAttribute("data-goto")); });
+});
+document.querySelectorAll("[data-social]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var which=b.getAttribute("data-social");
+    document.querySelectorAll("[data-social]").forEach(function(x){ x.classList.toggle("on", x===b); });
+    $("social-amis").style.display = which==="amis" ? "block" : "none";
+    $("social-groupes").style.display = which==="groupes" ? "block" : "none";
+  });
 });
 
 /* ---------- Amis : recherche ---------- */
@@ -1683,16 +1868,16 @@ $("questForm").addEventListener("submit", async function(ev){
 });
 
 /* ---------- Navigation ---------- */
+function goTo(view){
+  document.querySelectorAll(".tab").forEach(function(t){ t.setAttribute("aria-selected", t.getAttribute("data-view")===view ? "true" : "false"); });
+  document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+  var el=document.getElementById("view-"+view);
+  if(el) el.classList.add("active");
+  window.scrollTo({top:0});
+}
 document.querySelectorAll(".tab").forEach(function(tab){
-  tab.addEventListener("click", function(){
-    document.querySelectorAll(".tab").forEach(function(t){ t.setAttribute("aria-selected","false"); });
-    tab.setAttribute("aria-selected","true");
-    document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
-    document.getElementById("view-"+tab.getAttribute("data-view")).classList.add("active");
-    window.scrollTo({top:0});
-  });
+  tab.addEventListener("click", function(){ goTo(tab.getAttribute("data-view")); });
 });
-function goTo(view){ document.querySelector('.tab[data-view="'+view+'"]').click(); }
 
 /* ---------- Init ---------- */
 (async function init(){
