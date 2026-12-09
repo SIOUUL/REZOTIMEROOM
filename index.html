@@ -17,8 +17,7 @@
     --orange:#e85d2a; --orange-soft:#fdeadd; --blue:#2563eb; --blue-soft:#e3ebfd;
     --purple:#7c3aed; --purple-soft:#efe7fd; --pink:#db2777; --pink-soft:#fbe3ef;
     --gold:#b8860b; --gold-soft:#faf0d2; --danger:#c62828; --danger-soft:#fde8e8;
-    --ok:#0e7a5f; --shadow:0 1px 3px rgba(16,22,19,.06);
-    --radius:18px;
+    --ok:#0e7a5f; --shadow:0 1px 3px rgba(16,22,19,.06); --radius:18px;
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -87,7 +86,6 @@
   .profile-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
   .avatar{width:68px;height:68px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:800;flex:none}
   @media (prefers-color-scheme: dark){.avatar{color:#06231a}}
-  .codebox{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:var(--card2);border:1.5px dashed var(--line)}
   .feedback{font-size:13.5px;font-weight:700;color:var(--ok);min-height:20px;margin-top:8px}
   .feedback.err{color:var(--danger)}
   .alert{display:none;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;line-height:1.5;margin-top:12px}
@@ -137,6 +135,18 @@
   .friend{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--text)}
   .friend:hover{border-color:var(--accent)}
   .friend .avatar{width:44px;height:44px;font-size:18px}
+  .pill{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;background:var(--accent-soft);color:var(--accent-text)}
+  .pill.orange{background:var(--orange-soft);color:var(--orange)}
+  .pill.grey{background:var(--card2);color:var(--muted)}
+  .progress{height:12px;border-radius:999px;background:var(--card2);overflow:hidden}
+  .progress > div{height:100%;border-radius:999px;background:var(--accent);transition:width .4s ease}
+  .progress > div.done{background:var(--gold)}
+  .quest{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+  .quest.done{border-color:var(--gold);background:var(--gold-soft)}
+  .ex-item{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .ex-item:last-child{border-bottom:0}
+  .ex-item .grow{flex:1;min-width:0}
+  .badge-done{display:inline-block;font-weight:800;font-size:12px;background:var(--gold-soft);color:var(--gold);border-radius:999px;padding:4px 10px}
   @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
@@ -150,25 +160,55 @@
       <p class="muted" style="margin:8px auto 0">Suivi sport entre amis, avec un vrai compte. Tes stats te suivent sur ton téléphone et ton PC.</p>
     </header>
     <div class="card auth-box">
-      <div class="auth-toggle">
-        <button type="button" id="tabSignin" class="on">Connexion</button>
-        <button type="button" id="tabSignup">Créer un compte</button>
+      <div id="authMain">
+        <div class="auth-toggle">
+          <button type="button" id="tabSignin" class="on">Connexion</button>
+          <button type="button" id="tabSignup">Créer un compte</button>
+        </div>
+        <form id="authForm">
+          <div class="field" id="usernameField" style="display:none">
+            <label for="authUsername">Ton prénom ou pseudo</label>
+            <input type="text" id="authUsername" maxlength="24" autocomplete="nickname" placeholder="Ex. Louis">
+          </div>
+          <div class="field">
+            <label for="authEmail">E-mail</label>
+            <input type="email" id="authEmail" required autocomplete="email" placeholder="ton@email.fr">
+          </div>
+          <div class="field">
+            <label for="authPassword">Mot de passe</label>
+            <input type="password" id="authPassword" required autocomplete="current-password" minlength="6" placeholder="6 caractères minimum">
+          </div>
+          <button class="btn" id="authSubmit" type="submit" style="width:100%">Se connecter</button>
+        </form>
+        <p style="text-align:center;margin-top:12px"><button type="button" id="forgotLink" style="background:none;border:0;color:var(--accent-text);font-weight:700;font-size:14px;min-height:30px">Mot de passe oublié ?</button></p>
       </div>
-      <form id="authForm">
-        <div class="field" id="usernameField" style="display:none">
-          <label for="authUsername">Ton prénom ou pseudo</label>
-          <input type="text" id="authUsername" maxlength="24" autocomplete="nickname" placeholder="Ex. Louis">
-        </div>
-        <div class="field">
-          <label for="authEmail">E-mail</label>
-          <input type="email" id="authEmail" required autocomplete="email" placeholder="ton@email.fr">
-        </div>
-        <div class="field">
-          <label for="authPassword">Mot de passe</label>
-          <input type="password" id="authPassword" required autocomplete="current-password" minlength="6" placeholder="6 caractères minimum">
-        </div>
-        <button class="btn" id="authSubmit" type="submit" style="width:100%">Se connecter</button>
-      </form>
+      <div id="forgotBox" style="display:none">
+        <h2 style="margin-bottom:6px">Mot de passe oublié</h2>
+        <p class="muted small" style="margin-bottom:14px;line-height:1.5">Entre ton e-mail : tu vas recevoir un lien pour choisir un nouveau mot de passe.</p>
+        <form id="forgotForm">
+          <div class="field">
+            <label for="forgotEmail">E-mail</label>
+            <input type="email" id="forgotEmail" required autocomplete="email" placeholder="ton@email.fr">
+          </div>
+          <button class="btn" id="forgotSubmit" type="submit" style="width:100%">Envoyer le lien de réinitialisation</button>
+        </form>
+        <p style="text-align:center;margin-top:12px"><button type="button" id="backToLogin1" style="background:none;border:0;color:var(--accent-text);font-weight:700;font-size:14px;min-height:30px">← Retour à la connexion</button></p>
+      </div>
+      <div id="resetBox" style="display:none">
+        <h2 style="margin-bottom:6px">Nouveau mot de passe</h2>
+        <p class="muted small" style="margin-bottom:14px;line-height:1.5">Choisis ton nouveau mot de passe (6 caractères minimum).</p>
+        <form id="resetForm">
+          <div class="field">
+            <label for="newPassword">Nouveau mot de passe</label>
+            <input type="password" id="newPassword" required minlength="6" autocomplete="new-password" placeholder="Nouveau mot de passe">
+          </div>
+          <div class="field">
+            <label for="newPassword2">Confirme le mot de passe</label>
+            <input type="password" id="newPassword2" required minlength="6" autocomplete="new-password" placeholder="Confirme le mot de passe">
+          </div>
+          <button class="btn" id="resetSubmit" type="submit" style="width:100%">Enregistrer le nouveau mot de passe</button>
+        </form>
+      </div>
       <div class="alert error" id="authError" role="alert"></div>
       <div class="alert ok" id="authOk" role="status"></div>
       <p class="muted small" style="margin-top:14px;line-height:1.55">Tes stats sont sauvegardées sur ton compte Supabase. Connecte-toi avec le même compte sur ton téléphone et ton PC pour retrouver les mêmes données.</p>
@@ -191,7 +231,10 @@
   <nav class="tabs" role="tablist" aria-label="Navigation principale">
     <button class="tab" role="tab" aria-selected="true" data-view="today">Saisie</button>
     <button class="tab" role="tab" aria-selected="false" data-view="stats">Stats</button>
-    <button class="tab" role="tab" aria-selected="false" data-view="comparer">Comparer</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="exercices">Exercices</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="amis">Amis</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="groupes">Groupes</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="quetes">Quêtes</button>
     <button class="tab" role="tab" aria-selected="false" data-view="profil">Profil</button>
   </nav>
 
@@ -199,8 +242,13 @@
   <section class="view active" id="view-today">
     <div class="grid g4" id="todayKpis"></div>
     <div class="card sec">
-      <h2>Ajouter une activité — aujourd'hui</h2>
-      <p class="muted small" style="margin-bottom:14px">Choisis l'exercice, la quantité, puis appuie sur Enregistrer. Les boutons + ajoutent directement à aujourd'hui.</p>
+      <h2>Ajouter une activité</h2>
+      <p class="muted small" style="margin-bottom:14px">Choisis la date, l'exercice et la quantité, puis appuie sur Enregistrer. Les boutons + ajoutent directement à la date choisie.</p>
+      <div class="field" style="max-width:260px">
+        <label for="entryDate">Date</label>
+        <input type="date" id="entryDate">
+        <p class="muted small" style="margin-top:6px" id="entryDateHint"></p>
+      </div>
       <form id="addForm">
         <div class="form-grid">
           <div>
@@ -219,10 +267,9 @@
             <input type="number" id="fValue" min="0" step="any" placeholder="Ex. 20" required>
           </div>
           <div>
-            <label for="fDate">Date</label>
-            <input type="date" id="fDate">
+            <label>&nbsp;</label>
+            <button class="btn full" type="submit" style="width:100%">＋ Ajouter</button>
           </div>
-          <button class="btn full" type="submit">＋ Ajouter</button>
         </div>
       </form>
       <div class="chips" aria-label="Ajouts rapides">
@@ -237,7 +284,7 @@
       </div>
       <div class="feedback" id="addFeedback" aria-live="polite"></div>
       <div style="margin-top:14px">
-        <button class="btn" id="saveTodayBtn" type="button" style="width:100%">💾 Enregistrer aujourd'hui dans Supabase</button>
+        <button class="btn" id="saveTodayBtn" type="button" style="width:100%">💾 Enregistrer dans Supabase</button>
         <p class="muted small" style="margin-top:8px" id="saveState">Modifications non enregistrées : appuie sur Enregistrer pour synchroniser.</p>
       </div>
     </div>
@@ -278,30 +325,174 @@
       <p class="muted small" style="margin-bottom:12px">Part de chaque exercice dans ton total de répétitions (pompes + squats + abdos).</p>
       <div id="repartChart"></div>
     </div>
+    <div class="card sec">
+      <h2>🏋️ Records par exercice (avec poids)</h2>
+      <p class="muted small" style="margin-bottom:12px">Tes meilleurs poids, répétitions et volumes pour chaque exercice enregistré dans l'onglet Exercices.</p>
+      <div id="exRecords"></div>
+    </div>
   </section>
 
-  <!-- ============ COMPARER ============ -->
-  <section class="view" id="view-comparer">
+  <!-- ============ EXERCICES ============ -->
+  <section class="view" id="view-exercices">
     <div class="card">
-      <h2>Comparer avec un ami</h2>
-      <p class="muted" style="line-height:1.55;margin-bottom:14px">Choisis un ami dans la liste : ses stats sont chargées depuis Supabase et la comparaison s'affiche aussitôt. Tu peux aussi coller un code de partage ci-dessous.</p>
-      <div class="grid" id="friendsList" style="margin-bottom:6px"></div>
-      <p class="muted small" id="friendsCount"></p>
+      <h2>🔍 Rechercher un exercice</h2>
+      <p class="muted" style="line-height:1.55;margin-bottom:14px">Plus de 60 exercices, par muscle. Tape un nom ou choisis un muscle, puis clique sur l'exercice pour l'enregistrer avec son poids.</p>
+      <div class="form-grid" style="grid-template-columns:2fr 1fr">
+        <div>
+          <label for="exSearch">Recherche</label>
+          <input type="text" id="exSearch" placeholder="Ex. curl, squat, traction…" autocomplete="off">
+        </div>
+        <div>
+          <label for="exMuscle">Muscle</label>
+          <select id="exMuscle">
+            <option value="">Tous les muscles</option>
+            <option>Biceps</option><option>Triceps</option><option>Pectoraux</option><option>Dos</option>
+            <option>Épaules</option><option>Jambes</option><option>Abdos</option><option>Cardio</option>
+          </select>
+        </div>
+      </div>
+      <div id="exList" style="margin-top:8px"></div>
+      <p class="muted small" id="exCount" style="margin-top:8px"></p>
     </div>
     <div class="card sec">
-      <h2>Ou avec un code de partage</h2>
-      <p class="muted" style="line-height:1.55;margin-bottom:14px">Colle ici le code de partage d'un ami : l'app le décode et affiche instantanément la comparaison avec tes stats actuelles.</p>
-      <label for="friendCode">Code de ton ami</label>
-      <textarea id="friendCode" rows="4" placeholder="Colle le code ici — il commence par SPORT1."></textarea>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-        <button class="btn" id="compareBtn" type="button">⚔️ Comparer</button>
-        <button class="btn secondary" id="demoBtn" type="button">Essayer avec un code d'exemple</button>
-        <button class="btn ghost" id="clearCmpBtn" type="button">Effacer</button>
-      </div>
-      <div class="alert error" id="cmpError" role="alert"></div>
-      <div class="alert ok" id="cmpOk" role="status"></div>
+      <h2>Enregistrer un exercice</h2>
+      <p class="muted small" style="margin-bottom:14px" id="exSelectedLabel">Choisis d'abord un exercice dans la liste ci-dessus, ou tape son nom.</p>
+      <form id="exLogForm">
+        <div class="form-grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr">
+          <div>
+            <label for="exName">Exercice</label>
+            <input type="text" id="exName" required placeholder="Ex. Curl biceps haltères" list="exDatalist">
+            <datalist id="exDatalist"></datalist>
+          </div>
+          <div>
+            <label for="exWeight">Poids (kg)</label>
+            <input type="number" id="exWeight" min="0" step="0.5" placeholder="Ex. 12">
+          </div>
+          <div>
+            <label for="exReps">Répétitions</label>
+            <input type="number" id="exReps" min="1" step="1" placeholder="Ex. 10" required>
+          </div>
+          <div>
+            <label for="exSets">Séries</label>
+            <input type="number" id="exSets" min="1" step="1" placeholder="Ex. 3" required>
+          </div>
+        </div>
+        <div class="form-grid" style="grid-template-columns:1fr 1fr; margin-top:10px">
+          <div>
+            <label for="exDate">Date</label>
+            <input type="date" id="exDate">
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <button class="btn" type="submit" style="width:100%">💾 Enregistrer l'exercice</button>
+          </div>
+        </div>
+        <p class="muted small" style="margin-top:8px" id="exWeightHint">Pour un exercice aux haltères, indique le poids <strong>par main</strong>. Sinon, indique le poids total (barre, machine, poids du corps = 0).</p>
+      </form>
+      <div class="feedback" id="exFeedback" aria-live="polite"></div>
     </div>
-    <div id="cmpResult"></div>
+    <div class="card sec">
+      <div class="sec-head" style="margin-bottom:2px"><h2>Historique de tes exercices</h2><span class="muted small" id="exHistCount"></span></div>
+      <div id="exHistory"></div>
+    </div>
+  </section>
+
+  <!-- ============ AMIS ============ -->
+  <section class="view" id="view-amis">
+    <div class="card">
+      <h2>👥 Mes amis</h2>
+      <p class="muted" style="line-height:1.55;margin-bottom:14px">Recherche un ami par son pseudo, envoie-lui une demande, et comparez vos stats directement en cliquant sur son nom.</p>
+      <label for="friendSearch">Rechercher un ami</label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <input type="text" id="friendSearch" placeholder="Pseudo de ton ami…" autocomplete="off" style="flex:1;min-width:180px">
+        <button class="btn" id="friendSearchBtn" type="button">Rechercher</button>
+      </div>
+      <div id="friendSearchResults" style="margin-top:12px"></div>
+      <div class="feedback" id="friendFeedback" aria-live="polite"></div>
+    </div>
+    <div class="card sec">
+      <h2>Demandes reçues</h2>
+      <div id="incomingRequests"></div>
+    </div>
+    <div class="card sec">
+      <h2>Demandes envoyées</h2>
+      <div id="outgoingRequests"></div>
+    </div>
+    <div class="card sec">
+      <h2>Mes amis</h2>
+      <div class="grid" id="friendsList"></div>
+      <p class="muted small" id="friendsCount"></p>
+    </div>
+    <div id="friendDuel"></div>
+  </section>
+
+  <!-- ============ GROUPES ============ -->
+  <section class="view" id="view-groupes">
+    <div class="card">
+      <h2>🏆 Créer un groupe</h2>
+      <p class="muted" style="line-height:1.55;margin-bottom:14px">Crée un groupe avec tes amis pour vous comparer chaque semaine et chaque mois.</p>
+      <form id="groupForm">
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <input type="text" id="groupName" maxlength="40" placeholder="Nom du groupe — Ex. Les machines" required style="flex:1;min-width:180px">
+          <button class="btn" type="submit">Créer le groupe</button>
+        </div>
+      </form>
+      <div class="feedback" id="groupFeedback" aria-live="polite"></div>
+    </div>
+    <div class="card sec">
+      <h2>Mes groupes</h2>
+      <div class="grid" id="groupsList"></div>
+      <p class="muted small" id="groupsCount"></p>
+    </div>
+    <div id="groupDetail"></div>
+  </section>
+
+  <!-- ============ QUÊTES ============ -->
+  <section class="view" id="view-quetes">
+    <div class="card">
+      <h2>🎯 Quêtes</h2>
+      <p class="muted" style="line-height:1.55">Des objectifs à atteindre avec tes stats. La progression est calculée automatiquement à partir de tes données.</p>
+    </div>
+    <div class="sec"><div class="grid g2" id="questList"></div></div>
+    <div class="card sec">
+      <h2>Créer mon propre objectif</h2>
+      <p class="muted small" style="margin-bottom:14px">Choisis une mesure, un objectif à atteindre et une date limite.</p>
+      <form id="questForm">
+        <div class="form-grid" style="grid-template-columns:1.4fr 1fr 1fr">
+          <div>
+            <label for="qMetric">Mesure</label>
+            <select id="qMetric">
+              <option value="steps">Pas</option>
+              <option value="pushups">Pompes</option>
+              <option value="squats">Squats</option>
+              <option value="abs">Abdos</option>
+              <option value="running_km">Course (km)</option>
+              <option value="sessions">Séances</option>
+              <option value="ex_reps">Répétitions d'un exercice (voir ci-dessous)</option>
+            </select>
+          </div>
+          <div>
+            <label for="qTarget">Objectif</label>
+            <input type="number" id="qTarget" min="1" step="any" placeholder="Ex. 50000" required>
+          </div>
+          <div>
+            <label for="qDeadline">Date limite</label>
+            <input type="date" id="qDeadline" required>
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px" id="qExField" hidden>
+          <label for="qExercise">Exercice (pour « Répétitions d'un exercice »)</label>
+          <input type="text" id="qExercise" placeholder="Ex. Curl biceps haltères" list="exDatalist">
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label for="qTitle">Titre de l'objectif (facultatif)</label>
+          <input type="text" id="qTitle" maxlength="60" placeholder="Ex. 50 000 pas avant dimanche">
+        </div>
+        <button class="btn" type="submit" style="width:100%">＋ Créer l'objectif</button>
+      </form>
+      <div class="feedback" id="questFeedback" aria-live="polite"></div>
+    </div>
+    <div class="sec"><h2 style="margin-bottom:12px">Mes objectifs</h2><div class="grid g2" id="customQuestList"></div></div>
   </section>
 
   <!-- ============ PROFIL ============ -->
@@ -312,7 +503,7 @@
         <div style="flex:1;min-width:200px">
           <label for="nameInput">Ton prénom ou pseudo</label>
           <input type="text" id="nameInput" maxlength="24" autocomplete="off">
-          <p class="muted small" style="margin-top:6px">Ce nom apparaît dans la liste des amis et dans ton code de partage.</p>
+          <p class="muted small" style="margin-top:6px">Ce nom apparaît dans la liste des amis et dans les classements de groupe.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
             <button class="btn" id="saveNameBtn" type="button">Enregistrer le pseudo</button>
           </div>
@@ -320,19 +511,6 @@
         </div>
       </div>
       <div class="grid g3" id="profileKpis" style="margin-top:18px"></div>
-    </div>
-    <div class="card sec" style="border:2px solid var(--accent)">
-      <h2>🔑 Mon code de partage</h2>
-      <p class="muted" style="line-height:1.55;margin-bottom:6px">Ce code unique résume <strong>toutes tes stats</strong> : pas, pompes, squats, abdos, course, séances, totaux, moyennes par jour, records et séries. Envoie-le à tes amis — ils le collent dans l'onglet <strong>Comparer</strong> pour voir le face-à-face.</p>
-      <p class="small muted" id="codeDate" style="margin-bottom:10px"></p>
-      <label for="myCode">Ton code</label>
-      <textarea id="myCode" class="codebox" rows="4" readonly></textarea>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-        <button class="btn" id="copyBtn" type="button">📋 Copier mon code</button>
-        <button class="btn ghost" id="goCompareBtn" type="button">Aller comparer →</button>
-      </div>
-      <div class="feedback" id="copyFeedback" aria-live="polite"></div>
-      <p class="muted small" style="margin-top:6px">Le code se met à jour automatiquement dès que tu enregistres une activité. Il contient uniquement tes stats sportives et ton prénom — aucune autre info.</p>
     </div>
     <div class="card sec">
       <h2>Compte</h2>
@@ -350,6 +528,7 @@
 /* ---------- Supabase (clé publishable uniquement, jamais de clé secrète) ---------- */
 var SUPABASE_URL = "https://xudmtmkvihksknhrvfsw.supabase.co";
 var SUPABASE_KEY = "sb_publishable_-0-_hQ42bKESRwNd67K9cA_uSc2oTyO";
+var SITE_URL = "https://siouul.github.io/REZOTIMEROOM/";
 var supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 /* ---------- Constantes ---------- */
@@ -364,16 +543,95 @@ var META = {
 var KEYS = Object.keys(META);
 var COLS = ["steps","pushups","squats","abs","running_km","sessions"];
 
+/* Bibliothèque d'exercices : 60+ exercices, par muscle. perHand = poids par main. */
+var EXERCISES = [
+  {name:"Curl biceps haltères", muscle:"Biceps", perHand:true},
+  {name:"Curl biceps barre", muscle:"Biceps", perHand:false},
+  {name:"Curl marteau", muscle:"Biceps", perHand:true},
+  {name:"Curl concentré", muscle:"Biceps", perHand:true},
+  {name:"Curl incliné", muscle:"Biceps", perHand:true},
+  {name:"Curl pupitre", muscle:"Biceps", perHand:false},
+  {name:"Curl câble", muscle:"Biceps", perHand:false},
+  {name:"Dips", muscle:"Triceps", perHand:false},
+  {name:"Extensions triceps poulie", muscle:"Triceps", perHand:false},
+  {name:"Extensions triceps haltère", muscle:"Triceps", perHand:true},
+  {name:"Barre au front", muscle:"Triceps", perHand:false},
+  {name:"Kickback triceps", muscle:"Triceps", perHand:true},
+  {name:"Pompes diamant", muscle:"Triceps", perHand:false},
+  {name:"Développé couché", muscle:"Pectoraux", perHand:false},
+  {name:"Développé incliné", muscle:"Pectoraux", perHand:false},
+  {name:"Développé décliné", muscle:"Pectoraux", perHand:false},
+  {name:"Écartés haltères", muscle:"Pectoraux", perHand:true},
+  {name:"Écartés poulie", muscle:"Pectoraux", perHand:false},
+  {name:"Pompes", muscle:"Pectoraux", perHand:false},
+  {name:"Pompes inclinées", muscle:"Pectoraux", perHand:false},
+  {name:"Pull-over", muscle:"Pectoraux", perHand:false},
+  {name:"Tractions", muscle:"Dos", perHand:false},
+  {name:"Tractions supination", muscle:"Dos", perHand:false},
+  {name:"Rowing haltère", muscle:"Dos", perHand:true},
+  {name:"Rowing barre", muscle:"Dos", perHand:false},
+  {name:"Tirage vertical", muscle:"Dos", perHand:false},
+  {name:"Tirage horizontal", muscle:"Dos", perHand:false},
+  {name:"Soulevé de terre", muscle:"Dos", perHand:false},
+  {name:"Shrugs", muscle:"Dos", perHand:false},
+  {name:"Good morning", muscle:"Dos", perHand:false},
+  {name:"Développé militaire", muscle:"Épaules", perHand:false},
+  {name:"Développé haltères", muscle:"Épaules", perHand:true},
+  {name:"Élévations latérales", muscle:"Épaules", perHand:true},
+  {name:"Élévations frontales", muscle:"Épaules", perHand:true},
+  {name:"Oiseau", muscle:"Épaules", perHand:true},
+  {name:"Face pull", muscle:"Épaules", perHand:false},
+  {name:"Arnold press", muscle:"Épaules", perHand:true},
+  {name:"Squats", muscle:"Jambes", perHand:false},
+  {name:"Squats goblet", muscle:"Jambes", perHand:false},
+  {name:"Fentes", muscle:"Jambes", perHand:false},
+  {name:"Fentes marchées", muscle:"Jambes", perHand:false},
+  {name:"Presse à cuisses", muscle:"Jambes", perHand:false},
+  {name:"Leg extension", muscle:"Jambes", perHand:false},
+  {name:"Leg curl", muscle:"Jambes", perHand:false},
+  {name:"Mollets debout", muscle:"Jambes", perHand:false},
+  {name:"Mollets assis", muscle:"Jambes", perHand:false},
+  {name:"Hip thrust", muscle:"Jambes", perHand:false},
+  {name:"Soulevé de terre jambes tendues", muscle:"Jambes", perHand:false},
+  {name:"Crunch", muscle:"Abdos", perHand:false},
+  {name:"Relevé de jambes", muscle:"Abdos", perHand:false},
+  {name:"Planche", muscle:"Abdos", perHand:false},
+  {name:"Russian twist", muscle:"Abdos", perHand:false},
+  {name:"Gainage latéral", muscle:"Abdos", perHand:false},
+  {name:"Abdos vélo", muscle:"Abdos", perHand:false},
+  {name:"Mountain climbers", muscle:"Abdos", perHand:false},
+  {name:"Course", muscle:"Cardio", perHand:false},
+  {name:"Vélo", muscle:"Cardio", perHand:false},
+  {name:"Vélo elliptique", muscle:"Cardio", perHand:false},
+  {name:"Corde à sauter", muscle:"Cardio", perHand:false},
+  {name:"Burpees", muscle:"Cardio", perHand:false},
+  {name:"Rameur", muscle:"Cardio", perHand:false},
+  {name:"Marche rapide", muscle:"Cardio", perHand:false},
+  {name:"Natation", muscle:"Cardio", perHand:false}
+];
+function findExercise(name){
+  if(!name) return null;
+  var n=name.trim().toLowerCase();
+  return EXERCISES.find(function(e){ return e.name.toLowerCase()===n; }) || null;
+}
+
 /* ---------- État ---------- */
 var currentUser = null;
 var myUsername = "Moi";
-var todayVals = {steps:0, pushups:0, squats:0, abs:0, running_km:0, sessions:0};
-var todayRowId = null;
-var allRows = []; /* lignes daily_stats de l'utilisateur, triées par date desc */
-var friends = [];
+var selectedDate = todayStr();
+var selectedVals = {steps:0, pushups:0, squats:0, abs:0, running_km:0, sessions:0};
+var selectedRowId = null;
+var allRows = [];
+var exLogs = [];
+var friends = [];           /* profils de tous les utilisateurs */
+var friendships = [];       /* lignes friendships où je suis impliqué */
+var myGroups = [];
+var groupMembers = [];      /* toutes les lignes group_members des groupes visibles */
+var customQuests = [];
 var dirty = false;
-var codeGeneratedAt = null;
 var authMode = "signin";
+var selectedExercise = null;
+var openGroupId = null;
 
 function dstr(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function todayStr(){ return dstr(new Date()); }
@@ -392,7 +650,6 @@ function fmtDateFr(s){
 function $(id){ return document.getElementById(id); }
 function show(el, msg){ el.textContent = msg; el.classList.add("show"); }
 function hide(el){ el.classList.remove("show"); el.textContent=""; }
-
 function friendlyError(err){
   if(!err) return "Une erreur est survenue. Réessaie.";
   var m = (err.message||"").toLowerCase();
@@ -400,12 +657,13 @@ function friendlyError(err){
   if(m.indexOf("user already registered")!==-1 || m.indexOf("already registered")!==-1) return "Cet e-mail est déjà utilisé. Essaie de te connecter.";
   if(m.indexOf("password")!==-1 && m.indexOf("6")!==-1) return "Le mot de passe doit faire au moins 6 caractères.";
   if(m.indexOf("failed to fetch")!==-1 || m.indexOf("network")!==-1 || m.indexOf("fetch")!==-1) return "Problème de connexion. Vérifie ta connexion internet et réessaie.";
-  if(m.indexOf("row-level security")!==-1 || m.indexOf("violates row-level")!==-1) return "Accès refusé par les règles de sécurité (RLS). Vérifie que tu es bien connecté et que les règles Supabase sont en place.";
-  if(m.indexOf("duplicate key")!==-1) return "Cette journée existe déjà, elle va être mise à jour.";
+  if(m.indexOf("row-level security")!==-1 || m.indexOf("violates row-level")!==-1) return "Accès refusé par les règles de sécurité (RLS). Vérifie que tu es bien connecté et que les nouvelles tables ont été créées dans Supabase (fichier supabase-maj.sql).";
+  if(m.indexOf("duplicate key")!==-1) return "Cette entrée existe déjà, elle va être mise à jour.";
+  if(m.indexOf("relation")!==-1 && m.indexOf("does not exist")!==-1) return "Table introuvable dans Supabase. Exécute le fichier supabase-maj.sql dans SQL Editor, puis réessaie.";
   return err.message || "Une erreur est survenue. Réessaie.";
 }
 
-/* ---------- Stats calculées depuis les lignes daily_stats ---------- */
+/* ---------- Stats calculées ---------- */
 function rowTotal(r){ return (r.steps||0)+(r.pushups||0)+(r.squats||0)+(r.abs||0)+(r.sessions||0); }
 function isActive(r){ return rowTotal(r)>0 || (r.running_km||0)>0; }
 function computeStats(rows){
@@ -438,56 +696,73 @@ function computeStats(rows){
            currentStreak:currentStreak, bestStreak:bestStreak, totalReps:totalReps, perDay:perDay, days:days };
 }
 function myStats(){ return computeStats(allRows); }
-
-/* ---------- Code de partage SPORT1. (compatibilité avec l'ancienne app) ---------- */
-function buildPayload(){
-  var s=myStats();
-  var rec={}, avg={}, tot={};
-  COLS.forEach(function(k){ rec[k]=Math.round(s.records[k].value*10)/10; avg[k]=Math.round(s.averages[k]*10)/10; tot[k]=Math.round(s.totals[k]*10)/10; });
-  return { v:1, app:"suivi-sport-amis", name:myUsername, generatedAt:new Date().toISOString(),
-           totals:tot, averages:avg, records:rec, activeDays:s.activeDays,
-           currentStreak:s.currentStreak, bestStreak:s.bestStreak, totalReps:s.totalReps };
+function statsFromRows(rows){
+  var s=computeStats(rows);
+  var rec={}; COLS.forEach(function(k){ rec[k]=s.records[k].value; });
+  return { totals:s.totals, averages:s.averages, records:rec, totalReps:s.totalReps, activeDays:s.activeDays, currentStreak:s.currentStreak, bestStreak:s.bestStreak };
 }
-function encodeCode(payload){
-  var json=JSON.stringify(payload);
-  var b64=btoa(unescape(encodeURIComponent(json))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-  return "SPORT1."+b64;
-}
-function decodeCode(raw){
-  if(!raw || !raw.trim()) throw new Error("Le champ est vide : colle d'abord le code de ton ami.");
-  var code=raw.trim().replace(/\s+/g,"");
-  if(code.indexOf("SPORT1.")!==0) throw new Error("Ce code ne commence pas par « SPORT1. » : ce n'est pas un code de cette app. Vérifie que tu as copié le code en entier.");
-  var b64=code.slice(7).replace(/-/g,"+").replace(/_/g,"/");
-  while(b64.length%4) b64+="=";
-  var json;
-  try{ json=decodeURIComponent(escape(atob(b64))); }catch(e){ throw new Error("Code illisible : il semble tronqué ou modifié. Demande à ton ami de te le recopier en entier."); }
-  var p;
-  try{ p=JSON.parse(json); }catch(e){ throw new Error("Code illisible : son contenu n'est pas valide. Demande à ton ami de te le recopier en entier."); }
-  if(!p || p.app!=="suivi-sport-amis" || p.v!==1 || !p.totals || !p.averages || !p.records)
-    throw new Error("Ce code ne contient pas de stats valides pour cette app.");
-  COLS.forEach(function(k){
-    if(typeof p.totals[k]!=="number" || typeof p.averages[k]!=="number" || typeof p.records[k]!=="number")
-      throw new Error("Ce code est incomplet : il manque des stats. Demande à ton ami de régénérer son code.");
+function sumRows(rows, key, fromDate, toDate){
+  var total=0;
+  rows.forEach(function(r){
+    if(fromDate && r.entry_date < fromDate) return;
+    if(toDate && r.entry_date > toDate) return;
+    total += Number(r[key]||0);
   });
-  if(typeof p.name!=="string" || !p.name) p.name="Ami";
-  ["activeDays","currentStreak","bestStreak","totalReps"].forEach(function(k){ if(typeof p[k]!=="number") p[k]=0; });
-  return p;
+  return total;
 }
-function refreshCode(){
-  codeGeneratedAt=new Date();
-  $("myCode").value=encodeCode(buildPayload());
-  $("codeDate").textContent="Code généré le "+
-    codeGeneratedAt.toLocaleDateString("fr-FR",{weekday:"long", day:"numeric", month:"long"})+" à "+
-    codeGeneratedAt.toLocaleTimeString("fr-FR",{hour:"2-digit", minute:"2-digit"})+
-    " — il reflète tes stats à cet instant.";
+function weekStartStr(){ var d=addDays(new Date(),-6); return dstr(d); }
+function monthStartStr(){ var d=new Date(); d.setDate(1); return dstr(d); }
+function exTotalReps(logs, fromDate, toDate){
+  var total=0;
+  logs.forEach(function(l){
+    if(fromDate && l.entry_date < fromDate) return;
+    if(toDate && l.entry_date > toDate) return;
+    total += (Number(l.reps||0)*Number(l.sets||0));
+  });
+  return total;
 }
-function demoCode(){
-  var payload={ v:1, app:"suivi-sport-amis", name:"Hugo (exemple)", generatedAt:new Date().toISOString(),
-    totals:{steps:58900, pushups:310, squats:260, abs:180, running_km:24.5, sessions:6},
-    averages:{steps:8414, pushups:44, squats:37, abs:26, running_km:3.5, sessions:0.9},
-    records:{steps:14200, pushups:80, squats:70, abs:50, running_km:8.2, sessions:2},
-    activeDays:7, currentStreak:3, bestStreak:5, totalReps:750 };
-  return encodeCode(payload);
+function exVolume(log){ return (Number(log.weight_kg||0))*(Number(log.reps||0))*(Number(log.sets||0)); }
+
+/* ---------- Quêtes prédéfinies ---------- */
+var PREDEFINED_QUESTS = [
+  {id:"q1", title:"🚶 10 000 pas en un jour", desc:"Atteins 10 000 pas sur une seule journée.", metric:"steps", target:10000, period:"day", icon:"🚶"},
+  {id:"q2", title:"💪 100 pompes en une semaine", desc:"Fais 100 pompes sur les 7 derniers jours.", metric:"pushups", target:100, period:"week", icon:"💪"},
+  {id:"q3", title:"🏋️ 3 séances en une semaine", desc:"Fais 3 séances de sport sur les 7 derniers jours.", metric:"sessions", target:3, period:"week", icon:"🏋️"},
+  {id:"q4", title:"🚶 50 000 pas en une semaine", desc:"Marche 50 000 pas sur les 7 derniers jours.", metric:"steps", target:50000, period:"week", icon:"🚶"},
+  {id:"q5", title:"🏃 20 km de course en un mois", desc:"Cours 20 km sur le mois en cours.", metric:"running_km", target:20, period:"month", icon:"🏃"},
+  {id:"q6", title:"💪 500 pompes en un mois", desc:"Fais 500 pompes sur le mois en cours.", metric:"pushups", target:500, period:"month", icon:"💪"},
+  {id:"q7", title:"🔥 7 jours d'affilée actif", desc:"Sois actif 7 jours de suite (série en cours).", metric:"streak", target:7, period:"streak", icon:"🔥"},
+  {id:"q8", title:"💯 1 000 répétitions en un mois", desc:"Atteins 1 000 répétitions (pompes + squats + abdos + exercices) sur le mois.", metric:"reps_month", target:1000, period:"month", icon:"💯"}
+];
+function questProgress(q){
+  var s=myStats();
+  var today=todayStr(), w=weekStartStr(), m=monthStartStr();
+  if(q.metric==="streak") return Math.min(s.currentStreak, q.target);
+  if(q.period==="day") return sumRows(allRows, q.metric, today, today);
+  if(q.period==="week") return sumRows(allRows, q.metric, w, today);
+  if(q.period==="month"){
+    if(q.metric==="reps_month") return s.totalReps + exTotalReps(exLogs, m, today);
+    return sumRows(allRows, q.metric, m, today);
+  }
+  return 0;
+}
+function customQuestProgress(q){
+  var today=todayStr();
+  if(q.metric==="ex_reps"){
+    var total=0;
+    exLogs.forEach(function(l){
+      if(l.exercise_name !== q.exercise_name) return;
+      if(l.entry_date > q.deadline) return;
+      total += (Number(l.reps||0)*Number(l.sets||0));
+    });
+    return total;
+  }
+  var rows=allRows.filter(function(r){ return r.entry_date <= q.deadline; });
+  return sumRows(rows, q.metric, null, q.deadline);
+}
+function metricLabel(metric){
+  if(metric==="ex_reps") return "Répétitions d'exercice";
+  return META[metric] ? META[metric].label : metric;
 }
 
 /* ---------- Rendu ---------- */
@@ -495,10 +770,22 @@ function setDirty(v){
   dirty=v;
   $("saveState").textContent = v ? "Modifications non enregistrées : appuie sur Enregistrer pour synchroniser." : "✅ Tout est enregistré et synchronisé.";
 }
+function loadSelectedDay(){
+  var row=allRows.find(function(r){ return r.entry_date===selectedDate; });
+  selectedRowId = row ? row.id : null;
+  selectedVals={steps:0,pushups:0,squats:0,abs:0,running_km:0,sessions:0};
+  if(row) COLS.forEach(function(c){ selectedVals[c]=Number(row[c]||0); });
+  setDirty(false);
+  var hint=$("entryDateHint");
+  if(selectedDate===todayStr()) hint.textContent="Aujourd'hui";
+  else if(selectedDate>todayStr()) hint.textContent="⚠️ Cette date est dans le futur — choisis aujourd'hui ou une date passée.";
+  else hint.textContent="Tu modifies la journée du "+fmtDateFr(selectedDate)+".";
+  renderToday();
+}
 function renderToday(){
   var html="";
   COLS.forEach(function(k){
-    html+='<div class="card kpi"><div class="num"><span class="dot" style="background:'+META[k].color+'"></span>'+fmtVal(k,todayVals[k])+'</div><div class="lab">'+META[k].label+" aujourd'hui</div></div>";
+    html+='<div class="card kpi"><div class="num"><span class="dot" style="background:'+META[k].color+'"></span>'+fmtVal(k,selectedVals[k])+'</div><div class="lab">'+META[k].label+" — "+fmtDateFr(selectedDate)+'</div></div>';
   });
   $("todayKpis").innerHTML=html;
   var sorted=allRows.slice().sort(function(a,b){ return b.entry_date.localeCompare(a.entry_date); }).slice(0,7);
@@ -593,28 +880,32 @@ function renderStats(){
     return '<div class="bar-row"><div class="bar-lab"><span>'+META[r[0]].icon+" "+META[r[0]].label+'</span><span>'+fmt(r[1])+" • "+pct+' %</span></div>'+
       '<div class="bar-track"><div class="bar-fill" style="width:'+pct+'%;background:'+META[r[0]].color+'"></div></div></div>';
   }).join("");
+  renderExRecords();
 }
-function renderFriends(){
-  var list=$("friendsList");
-  var others=friends.filter(function(f){ return f.id!==currentUser.id; });
-  $("friendsCount").textContent = others.length ? others.length+" ami"+(others.length>1?"s":"")+" inscrit"+(others.length>1?"s":"")+" — clique sur un ami pour comparer vos totaux." : "Aucun ami inscrit pour l'instant. Tes amis doivent créer un compte avec le même Supabase pour apparaître ici.";
-  if(!others.length){ list.innerHTML='<div class="empty">Aucun ami pour le moment.<br>Partage-leur l\u2019adresse de l\u2019app et ton code de partage.</div>'; return; }
-  list.innerHTML=others.map(function(f){
-    var initial=((f.username||"?").trim()[0]||"?").toUpperCase();
-    return '<button class="friend" type="button" data-friend="'+f.id+'"><span class="avatar">'+esc(initial)+'</span><span style="flex:1;min-width:0"><strong>'+esc(f.username||"Ami")+'</strong><br><span class="muted small">Cliquer pour comparer</span></span><span>⚔️</span></button>';
-  }).join("");
-  list.querySelectorAll("[data-friend]").forEach(function(b){
-    b.addEventListener("click", function(){ compareWithFriend(b.getAttribute("data-friend")); });
+function renderExRecords(){
+  var box=$("exRecords");
+  if(!box) return;
+  if(!exLogs.length){ box.innerHTML='<div class="empty">Aucun exercice enregistré pour le moment.<br>Va dans l\'onglet Exercices pour enregistrer ton premier exercice avec poids.</div>'; return; }
+  var byName={};
+  exLogs.forEach(function(l){
+    var e=byName[l.exercise_name] || (byName[l.exercise_name]={maxWeight:0, maxReps:0, maxVol:0, count:0});
+    e.maxWeight=Math.max(e.maxWeight, Number(l.weight_kg||0));
+    e.maxReps=Math.max(e.maxReps, Number(l.reps||0));
+    e.maxVol=Math.max(e.maxVol, exVolume(l));
+    e.count+= Number(l.sets||0);
   });
+  var names=Object.keys(byName).sort();
+  box.innerHTML=names.map(function(n){
+    var e=byName[n];
+    return '<div class="rec"><span>'+esc(n)+'</span><b>Poids max : '+fmt(e.maxWeight,true)+' kg • Reps max : '+fmt(e.maxReps)+' • Volume max : '+fmt(e.maxVol,true)+' kg</b></div>';
+  }).join("");
 }
-function renderAll(){ renderToday(); renderProfile(); renderStats(); renderFriends(); refreshCode(); }
+function renderAll(){
+  loadSelectedDay();
+  renderProfile(); renderStats(); renderFriendsUI(); renderGroupsUI(); renderExercisesUI(); renderQuestsUI();
+}
 
-/* ---------- Comparaison ---------- */
-function statsFromRows(rows){
-  var s=computeStats(rows);
-  var rec={}; COLS.forEach(function(k){ rec[k]=s.records[k].value; });
-  return { totals:s.totals, averages:s.averages, records:rec, totalReps:s.totalReps, activeDays:s.activeDays, currentStreak:s.currentStreak, bestStreak:s.bestStreak };
-}
+/* ---------- Comparaison (duel ami) ---------- */
 function renderComparison(friendName, friendStats){
   var s=myStats();
   var me={ totals:s.totals, averages:s.averages, totalReps:s.totalReps, activeDays:s.activeDays, currentStreak:s.currentStreak, bestStreak:s.bestStreak, records:{} };
@@ -670,33 +961,295 @@ function renderComparison(friendName, friendStats){
       '<span class="gap gapcell">'+gap+'</span></div>';
   });
   html+='</div></div>';
-  $("cmpResult").innerHTML=html;
-  $("cmpResult").scrollIntoView({behavior:"smooth", block:"start"});
+  return html;
 }
 async function compareWithFriend(friendId){
   var f=friends.find(function(x){ return x.id===friendId; });
   if(!f) return;
-  $("cmpError").classList.remove("show");
-  $("cmpOk").textContent="Chargement des stats de "+f.username+"…"; $("cmpOk").classList.add("show");
+  var box=$("friendDuel");
+  box.innerHTML='<div class="card sec"><p class="muted">Chargement des stats de '+esc(f.username||"Ami")+'…</p></div>';
   var res=await supabaseClient.from("daily_stats").select("*").eq("user_id", friendId).order("entry_date", {ascending:false});
-  if(res.error){ show($("cmpError"), "⚠️ Impossible de charger les stats de cet ami : "+friendlyError(res.error)); hide($("cmpOk")); return; }
-  hide($("cmpOk"));
-  renderComparison(f.username||"Ami", statsFromRows(res.data||[]));
+  if(res.error){ box.innerHTML='<div class="card sec"><p style="color:var(--danger);font-weight:700">⚠️ Impossible de charger les stats de cet ami : '+esc(friendlyError(res.error))+'</p></div>'; return; }
+  var exRes=await supabaseClient.from("exercise_logs").select("*").eq("user_id", friendId);
+  var friendStats=statsFromRows(res.data||[]);
+  friendStats.totalReps = friendStats.totalReps + exTotalReps(exRes.data||[], null, null);
+  box.innerHTML=renderComparison(f.username||"Ami", friendStats);
+  box.scrollIntoView({behavior:"smooth", block:"start"});
 }
-function showCmpError(msg){ show($("cmpError"), "⚠️ "+msg); hide($("cmpOk")); $("cmpResult").innerHTML=""; }
+
+/* ---------- Amis ---------- */
+function acceptedFriendIds(){
+  var ids=[];
+  friendships.forEach(function(f){
+    if(f.status!=="accepted") return;
+    if(f.requester_id===currentUser.id) ids.push(f.addressee_id);
+    if(f.addressee_id===currentUser.id) ids.push(f.requester_id);
+  });
+  return ids;
+}
+function incomingRequests(){
+  return friendships.filter(function(f){ return f.status==="pending" && f.addressee_id===currentUser.id; });
+}
+function outgoingRequests(){
+  return friendships.filter(function(f){ return f.status==="pending" && f.requester_id===currentUser.id; });
+}
+function usernameOf(id){
+  var p=friends.find(function(x){ return x.id===id; });
+  return p ? (p.username||"Ami") : "Ami";
+}
+function renderFriendsUI(){
+  var accepted=acceptedFriendIds();
+  var inBox=$("incomingRequests"), outBox=$("outgoingRequests"), list=$("friendsList");
+  if(!inBox) return;
+  var inc=incomingRequests();
+  inBox.innerHTML = inc.length ? inc.map(function(f){
+    return '<div class="entry"><div class="avatar" style="width:44px;height:44px;font-size:18px">'+esc((usernameOf(f.requester_id).trim()[0]||"?").toUpperCase())+'</div>'+
+      '<div class="grow"><strong>'+esc(usernameOf(f.requester_id))+'</strong><div class="muted small">veut être ton ami</div></div>'+
+      '<button class="btn" type="button" data-accept="'+f.id+'">Accepter</button> '+
+      '<button class="btn ghost" type="button" data-refuse="'+f.id+'">Refuser</button></div>';
+  }).join("") : '<p class="muted">Aucune demande reçue.</p>';
+  var out=outgoingRequests();
+  outBox.innerHTML = out.length ? out.map(function(f){
+    return '<div class="entry"><div class="grow"><strong>'+esc(usernameOf(f.addressee_id))+'</strong><div class="muted small">Demande envoyée — en attente</div></div>'+
+      '<button class="btn ghost" type="button" data-cancel-req="'+f.id+'">Annuler</button></div>';
+  }).join("") : '<p class="muted">Aucune demande envoyée.</p>';
+  var accFriends=friends.filter(function(f){ return accepted.indexOf(f.id)!==-1; });
+  $("friendsCount").textContent = accFriends.length ? accFriends.length+" ami"+(accFriends.length>1?"s":"")+" — clique sur un ami pour comparer vos totaux." : "Aucun ami pour l'instant. Recherche un ami par son pseudo ci-dessus.";
+  list.innerHTML = accFriends.length ? accFriends.map(function(f){
+    var initial=((f.username||"?").trim()[0]||"?").toUpperCase();
+    return '<button class="friend" type="button" data-friend="'+f.id+'"><span class="avatar">'+esc(initial)+'</span><span style="flex:1;min-width:0"><strong>'+esc(f.username||"Ami")+'</strong><br><span class="muted small">Cliquer pour comparer</span></span><span>⚔️</span></button>';
+  }).join("") : '<div class="empty">Aucun ami pour le moment.<br>Partage-leur l\u2019adresse de l\u2019app : ils créent un compte, puis tu les trouves ici.</div>';
+  list.querySelectorAll("[data-friend]").forEach(function(b){
+    b.addEventListener("click", function(){ compareWithFriend(b.getAttribute("data-friend")); });
+  });
+  inBox.querySelectorAll("[data-accept]").forEach(function(b){
+    b.addEventListener("click", async function(){ await updateFriendship(b.getAttribute("data-accept"), "accept"); });
+  });
+  inBox.querySelectorAll("[data-refuse]").forEach(function(b){
+    b.addEventListener("click", async function(){ await updateFriendship(b.getAttribute("data-refuse"), "refuse"); });
+  });
+  outBox.querySelectorAll("[data-cancel-req]").forEach(function(b){
+    b.addEventListener("click", async function(){ await updateFriendship(b.getAttribute("data-cancel-req"), "cancel"); });
+  });
+}
+async function updateFriendship(id, action){
+  var fb=$("friendFeedback");
+  try{
+    var res;
+    if(action==="accept"){
+      res=await supabaseClient.from("friendships").update({status:"accepted"}).eq("id", id).eq("addressee_id", currentUser.id);
+    }else{
+      res=await supabaseClient.from("friendships").delete().eq("id", id);
+    }
+    if(res.error) throw res.error;
+    await loadFriendsData();
+    renderFriendsUI(); renderGroupsUI();
+    fb.textContent = action==="accept" ? "✅ Demande acceptée, vous êtes amis !" : "Demande supprimée.";
+    fb.className="feedback";
+  }catch(err){ fb.textContent="⚠️ "+friendlyError(err); fb.className="feedback err"; }
+}
+async function searchFriends(){
+  var q=$("friendSearch").value.trim();
+  var box=$("friendSearchResults"), fb=$("friendFeedback");
+  if(q.length<2){ box.innerHTML='<p class="muted small">Tape au moins 2 lettres du pseudo.</p>'; return; }
+  var res=await supabaseClient.from("profiles").select("id, username").ilike("username", "%"+q+"%").neq("id", currentUser.id).limit(20);
+  if(res.error){ fb.textContent="⚠️ "+friendlyError(res.error); fb.className="feedback err"; return; }
+  var rows=res.data||[];
+  if(!rows.length){ box.innerHTML='<p class="muted">Aucun compte trouvé pour « '+esc(q)+' ». Vérifie le pseudo, ton ami doit avoir créé un compte.</p>'; return; }
+  var accepted=acceptedFriendIds();
+  var pendingTo=new Set(outgoingRequests().map(function(f){ return f.addressee_id; }));
+  var pendingFrom=new Set(incomingRequests().map(function(f){ return f.requester_id; }));
+  box.innerHTML=rows.map(function(p){
+    var state = accepted.indexOf(p.id)!==-1 ? '<span class="pill">✅ Ami</span>'
+      : pendingTo.has(p.id) ? '<span class="pill orange">Demande envoyée</span>'
+      : pendingFrom.has(p.id) ? '<span class="pill orange">Demande reçue — vois ci-dessous</span>'
+      : '<button class="btn" type="button" data-add-friend="'+p.id+'">＋ Ajouter</button>';
+    return '<div class="entry"><div class="avatar" style="width:44px;height:44px;font-size:18px">'+esc(((p.username||"?").trim()[0]||"?").toUpperCase())+'</div><div class="grow"><strong>'+esc(p.username||"Ami")+'</strong></div>'+state+'</div>';
+  }).join("");
+  box.querySelectorAll("[data-add-friend]").forEach(function(b){
+    b.addEventListener("click", async function(){
+      var id=b.getAttribute("data-add-friend");
+      var ins=await supabaseClient.from("friendships").insert({requester_id:currentUser.id, addressee_id:id, status:"pending"});
+      if(ins.error){ fb.textContent="⚠️ "+friendlyError(ins.error); fb.className="feedback err"; return; }
+      await loadFriendsData();
+      renderFriendsUI();
+      searchFriends();
+      fb.textContent="✅ Demande d'ami envoyée !"; fb.className="feedback";
+    });
+  });
+}
+
+/* ---------- Groupes ---------- */
+function myGroupIds(){
+  var ids=[];
+  myGroups.forEach(function(g){ ids.push(g.id); });
+  return ids;
+}
+function renderGroupsUI(){
+  var list=$("groupsList");
+  if(!list) return;
+  $("groupsCount").textContent = myGroups.length ? myGroups.length+" groupe"+(myGroups.length>1?"s":"")+" — clique sur un groupe pour voir son classement." : "Aucun groupe pour l'instant. Crée ton premier groupe ci-dessus.";
+  list.innerHTML = myGroups.length ? myGroups.map(function(g){
+    var members=groupMembers.filter(function(m){ return m.group_id===g.id; });
+    return '<button class="friend" type="button" data-group="'+g.id+'"><span class="avatar">🏆</span><span style="flex:1;min-width:0;text-align:left"><strong>'+esc(g.name)+'</strong><br><span class="muted small">'+members.length+' membre'+(members.length>1?"s":"")+(g.owner_id===currentUser.id?" • tu es le créateur":"")+'</span></span><span>→</span></button>';
+  }).join("") : '<div class="empty">Aucun groupe pour le moment.</div>';
+  list.querySelectorAll("[data-group]").forEach(function(b){
+    b.addEventListener("click", function(){ openGroupId=b.getAttribute("data-group"); renderGroupDetail(); });
+  });
+  if(openGroupId) renderGroupDetail();
+}
+async function renderGroupDetail(){
+  var box=$("groupDetail");
+  if(!box || !openGroupId) return;
+  var g=myGroups.find(function(x){ return x.id===openGroupId; });
+  if(!g){ box.innerHTML=""; return; }
+  var memberIds=groupMembers.filter(function(m){ return m.group_id===g.id; }).map(function(m){ return m.user_id; });
+  var members=friends.filter(function(f){ return memberIds.indexOf(f.id)!==-1; });
+  if(memberIds.indexOf(currentUser.id)===-1) members.unshift({id:currentUser.id, username:myUsername});
+  var w=weekStartStr(), m=monthStartStr(), today=todayStr();
+  var res=await supabaseClient.from("daily_stats").select("*").in("user_id", memberIds).gte("entry_date", m).lte("entry_date", today);
+  var rows=res.error ? [] : (res.data||[]);
+  function totalsFor(uid, from){
+    var r=rows.filter(function(x){ return x.user_id===uid && x.entry_date>=from; });
+    var s=statsFromRows(r);
+    return s;
+  }
+  function leaderboard(from, label){
+    var ranked=members.map(function(mem){
+      var s=totalsFor(mem.id, from);
+      return {name:mem.username||"Ami", total:s.totalReps + s.totals.steps, steps:s.totals.steps, pushups:s.totals.pushups, sessions:s.totals.sessions, running:s.totals.running_km};
+    }).sort(function(a,b){ return b.total-a.total; });
+    var html='<h3 style="margin:14px 0 8px">'+label+'</h3>';
+    html+='<table class="mini"><thead><tr><th>#</th><th>Membre</th><th>Pas</th><th>Pompes</th><th>Séances</th><th>Course</th></tr></thead><tbody>';
+    ranked.forEach(function(r,i){
+      html+='<tr><td><strong>'+(i+1)+'</strong></td><td><strong>'+esc(r.name)+'</strong>'+(r.name===myUsername?' <span class="pill">toi</span>':'')+'</td><td>'+fmt(r.steps)+'</td><td>'+fmt(r.pushups)+'</td><td>'+fmt(r.sessions)+'</td><td>'+fmt(r.running,true)+' km</td></tr>';
+    });
+    html+='</tbody></table>';
+    return html;
+  }
+  var accepted=acceptedFriendIds();
+  var addable=friends.filter(function(f){ return accepted.indexOf(f.id)!==-1 && memberIds.indexOf(f.id)===-1; });
+  box.innerHTML='<div class="card sec"><div class="sec-head"><h2>🏆 '+esc(g.name)+'</h2><button class="btn ghost" type="button" id="closeGroupBtn">Fermer</button></div>'+
+    '<p class="muted small" style="margin-bottom:10px">Membres : '+members.map(function(x){ return esc(x.username||"Ami"); }).join(", ")+'</p>'+
+    leaderboard(w, "Classement de la semaine (7 derniers jours)")+
+    leaderboard(m, "Classement du mois")+
+    (addable.length ? '<h3 style="margin:16px 0 8px">Ajouter un ami au groupe</h3><div style="display:flex;gap:10px;flex-wrap:wrap"><select id="addMemberSelect" style="flex:1;min-width:180px">'+addable.map(function(f){ return '<option value="'+f.id+'">'+esc(f.username||"Ami")+'</option>'; }).join("")+'</select><button class="btn" type="button" id="addMemberBtn">Ajouter</button></div><div class="feedback" id="addMemberFeedback"></div>'
+      : '<p class="muted small" style="margin-top:14px">Tous tes amis sont déjà dans ce groupe. Ajoute d\'abord des amis dans l\'onglet Amis.</p>')+
+    '</div>';
+  $("closeGroupBtn").addEventListener("click", function(){ openGroupId=null; box.innerHTML=""; });
+  var addBtn=$("addMemberBtn");
+  if(addBtn){
+    addBtn.addEventListener("click", async function(){
+      var uid=$("addMemberSelect").value;
+      var ins=await supabaseClient.from("group_members").insert({group_id:g.id, user_id:uid});
+      var fb=$("addMemberFeedback");
+      if(ins.error){ fb.textContent="⚠️ "+friendlyError(ins.error); fb.className="feedback err"; return; }
+      await loadGroupsData();
+      renderGroupsUI();
+      fb.textContent="✅ Ami ajouté au groupe !"; fb.className="feedback";
+    });
+  }
+}
+
+/* ---------- Exercices : recherche + enregistrement + historique ---------- */
+function renderExercisesUI(){
+  var q=($("exSearch").value||"").trim().toLowerCase();
+  var muscle=$("exMuscle").value||"";
+  var list=EXERCISES.filter(function(e){
+    if(muscle && e.muscle!==muscle) return false;
+    if(q && e.name.toLowerCase().indexOf(q)===-1 && e.muscle.toLowerCase().indexOf(q)===-1) return false;
+    return true;
+  });
+  $("exCount").textContent=list.length+" exercice"+(list.length>1?"s":"")+" — "+EXERCISES.length+" au total dans la bibliothèque.";
+  var box=$("exList");
+  if(!list.length){ box.innerHTML='<div class="empty">Aucun exercice trouvé. Essaie un autre mot ou un autre muscle.</div>'; }
+  else{
+    box.innerHTML=list.map(function(e){
+      var icon = e.muscle==="Biceps"?"💪":e.muscle==="Triceps"?"💪":e.muscle==="Pectoraux"?"🏋️":e.muscle==="Dos"?"🦍":e.muscle==="Épaules"?"🏋️":e.muscle==="Jambes"?"🦵":e.muscle==="Abdos"?"🔥":"🏃";
+      return '<div class="ex-item" data-ex="'+esc(e.name)+'"><div class="ic" style="background:var(--accent-soft);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;flex:none">'+icon+'</div>'+
+        '<div class="grow"><strong>'+esc(e.name)+'</strong><div class="muted small">'+esc(e.muscle)+(e.perHand?" • poids par main":" • poids total")+'</div></div><span class="pill">＋</span></div>';
+    }).join("");
+    box.querySelectorAll("[data-ex]").forEach(function(el){
+      el.addEventListener("click", function(){ selectExercise(el.getAttribute("data-ex")); });
+    });
+  }
+  var dl=$("exDatalist");
+  dl.innerHTML=EXERCISES.map(function(e){ return '<option value="'+esc(e.name)+'">'; }).join("");
+  var sorted=exLogs.slice().sort(function(a,b){ return (b.entry_date||"").localeCompare(a.entry_date||"") || String(b.created_at||"").localeCompare(String(a.created_at||"")); }).slice(0,20);
+  $("exHistCount").textContent=exLogs.length+" exercice"+(exLogs.length>1?"s":"")+" enregistré"+(exLogs.length>1?"s":"");
+  var hist=$("exHistory");
+  if(!sorted.length){ hist.innerHTML='<div class="empty">Aucun exercice enregistré pour le moment.</div>'; }
+  else{
+    hist.innerHTML=sorted.map(function(l){
+      var ex=findExercise(l.exercise_name);
+      var wTxt = Number(l.weight_kg||0)>0 ? fmt(l.weight_kg,true)+" kg"+(ex && ex.perHand ? " par main" : "")+" × " : "";
+      return '<div class="entry"><div class="ic" style="background:var(--purple-soft)">🏋️</div><div class="grow"><strong>'+esc(l.exercise_name)+'</strong><div class="muted small">'+wTxt+fmt(l.reps)+' reps × '+fmt(l.sets)+' séries • '+fmtDateFr(l.entry_date)+' • Volume : '+fmt(exVolume(l),true)+' kg</div></div>'+
+        '<button class="btn ghost" type="button" data-del-ex="'+l.id+'">Supprimer</button></div>';
+    }).join("");
+    hist.querySelectorAll("[data-del-ex]").forEach(function(b){
+      b.addEventListener("click", async function(){
+        var del=await supabaseClient.from("exercise_logs").delete().eq("id", b.getAttribute("data-del-ex")).eq("user_id", currentUser.id);
+        if(del.error){ alert(friendlyError(del.error)); return; }
+        await loadExLogs();
+        renderExercisesUI(); renderStats(); renderQuestsUI();
+      });
+    });
+  }
+}
+function selectExercise(name){
+  selectedExercise=findExercise(name);
+  $("exName").value=name;
+  var ex=selectedExercise;
+  $("exSelectedLabel").innerHTML="Exercice choisi : <strong>"+esc(name)+"</strong>"+(ex ? " • "+esc(ex.muscle)+(ex.perHand?" • poids <strong>par main</strong>":" • poids total") : "");
+  $("exWeightHint").innerHTML = ex && ex.perHand
+    ? "Pour <strong>"+esc(name)+"</strong>, indique le poids <strong>par main</strong> (un haltère dans chaque main)."
+    : "Pour <strong>"+esc(name)+"</strong>, indique le poids total (barre, machine, ou 0 si poids du corps).";
+  $("exWeight").focus();
+}
+
+/* ---------- Quêtes ---------- */
+function renderQuestsUI(){
+  var list=$("questList");
+  if(!list) return;
+  list.innerHTML=PREDEFINED_QUESTS.map(function(q){
+    var cur=questProgress(q);
+    var pct=Math.min(100, Math.round(cur/q.target*100));
+    var done=cur>=q.target;
+    return '<div class="quest'+(done?" done":"")+'"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h3>'+esc(q.title)+'</h3>'+(done?'<span class="badge-done">✅ Terminée</span>':'')+'</div>'+
+      '<p class="muted small" style="margin:6px 0 12px;line-height:1.5">'+esc(q.desc)+'</p>'+
+      '<div class="progress"><div class="'+(done?"done":"")+'" style="width:'+pct+'%"></div></div>'+
+      '<p class="small" style="margin-top:8px;font-weight:700">'+fmt(cur,true)+' / '+fmt(q.target,true)+' • '+pct+' %</p></div>';
+  }).join("");
+  var box=$("customQuestList");
+  if(!customQuests.length){ box.innerHTML='<div class="empty">Aucun objectif personnalisé pour le moment.<br>Crée le tien ci-dessus.</div>'; return; }
+  box.innerHTML=customQuests.map(function(q){
+    var cur=customQuestProgress(q);
+    var pct=Math.min(100, Math.round(cur/q.target*100));
+    var done=cur>=q.target;
+    var overdue = !done && q.deadline < todayStr();
+    var label = q.metric==="ex_reps" ? ("Répétitions de "+(q.exercise_name||"exercice")) : metricLabel(q.metric);
+    return '<div class="quest'+(done?" done":"")+'"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h3>'+esc(q.title||("Objectif "+label))+'</h3>'+(done?'<span class="badge-done">✅ Terminé</span>':overdue?'<span class="pill orange">Dépassé</span>':'')+'</div>'+
+      '<p class="muted small" style="margin:6px 0 12px;line-height:1.5">'+esc(label)+' • avant le '+fmtDateFr(q.deadline)+'</p>'+
+      '<div class="progress"><div class="'+(done?"done":"")+'" style="width:'+pct+'%"></div></div>'+
+      '<p class="small" style="margin-top:8px;font-weight:700">'+fmt(cur,true)+' / '+fmt(q.target,true)+' • '+pct+' %</p>'+
+      '<div style="margin-top:10px"><button class="btn ghost" type="button" data-del-quest="'+q.id+'">Supprimer</button></div></div>';
+  }).join("");
+  box.querySelectorAll("[data-del-quest]").forEach(function(b){
+    b.addEventListener("click", async function(){
+      var del=await supabaseClient.from("user_quests").delete().eq("id", b.getAttribute("data-del-quest")).eq("user_id", currentUser.id);
+      if(del.error){ alert(friendlyError(del.error)); return; }
+      await loadCustomQuests();
+      renderQuestsUI();
+    });
+  });
+}
 
 /* ---------- Chargement depuis Supabase ---------- */
 async function loadMyData(){
-  $("authLoading").textContent="Chargement de tes stats…";
   var res=await supabaseClient.from("daily_stats").select("*").eq("user_id", currentUser.id).order("entry_date", {ascending:false});
   if(res.error) throw res.error;
   allRows=res.data||[];
-  var t=todayStr();
-  var todayRow=allRows.find(function(r){ return r.entry_date===t; });
-  todayRowId = todayRow ? todayRow.id : null;
-  todayVals={steps:0,pushups:0,squats:0,abs:0,running_km:0,sessions:0};
-  if(todayRow) COLS.forEach(function(c){ todayVals[c]=Number(todayRow[c]||0); });
-  setDirty(false);
+  loadSelectedDay();
 }
 async function loadProfile(){
   var res=await supabaseClient.from("profiles").select("*").eq("id", currentUser.id).maybeSingle();
@@ -707,16 +1260,57 @@ async function loadProfile(){
   var ins=await supabaseClient.from("profiles").upsert({id:currentUser.id, username:myUsername}, {onConflict:"id"});
   if(ins.error) throw ins.error;
 }
-async function loadFriends(){
+async function loadFriendsData(){
   var res=await supabaseClient.from("profiles").select("id, username").order("username", {ascending:true});
   if(res.error) throw res.error;
   friends=res.data||[];
+  var fr=await supabaseClient.from("friendships").select("*").or("requester_id.eq."+currentUser.id+",addressee_id.eq."+currentUser.id).order("created_at", {ascending:false});
+  if(fr.error){
+    if(String(fr.error.message||"").indexOf("does not exist")!==-1){ friendships=[]; }
+    else throw fr.error;
+  } else friendships=fr.data||[];
+}
+async function loadGroupsData(){
+  var g=await supabaseClient.from("groups").select("*").order("created_at", {ascending:false});
+  if(g.error){
+    if(String(g.error.message||"").indexOf("does not exist")!==-1){ myGroups=[]; groupMembers=[]; return; }
+    throw g.error;
+  }
+  var allGroups=g.data||[];
+  var m=await supabaseClient.from("group_members").select("*");
+  if(m.error){
+    if(String(m.error.message||"").indexOf("does not exist")!==-1){ groupMembers=[]; }
+    else throw m.error;
+  } else groupMembers=m.data||[];
+  myGroups=allGroups.filter(function(gr){
+    if(gr.owner_id===currentUser.id) return true;
+    return groupMembers.some(function(mm){ return mm.group_id===gr.id && mm.user_id===currentUser.id; });
+  });
+}
+async function loadExLogs(){
+  var res=await supabaseClient.from("exercise_logs").select("*").eq("user_id", currentUser.id).order("entry_date", {ascending:false});
+  if(res.error){
+    if(String(res.error.message||"").indexOf("does not exist")!==-1){ exLogs=[]; return; }
+    throw res.error;
+  }
+  exLogs=res.data||[];
+}
+async function loadCustomQuests(){
+  var res=await supabaseClient.from("user_quests").select("*").eq("user_id", currentUser.id).order("created_at", {ascending:false});
+  if(res.error){
+    if(String(res.error.message||"").indexOf("does not exist")!==-1){ customQuests=[]; return; }
+    throw res.error;
+  }
+  customQuests=res.data||[];
 }
 async function loadAllAfterLogin(){
   try{
     await loadProfile();
     await loadMyData();
-    await loadFriends();
+    await loadFriendsData();
+    await loadGroupsData();
+    await loadExLogs();
+    await loadCustomQuests();
     renderAll();
     $("authLoading").textContent="";
   }catch(err){
@@ -733,6 +1327,22 @@ function showAuth(){
   $("appView").style.display="none";
   $("authView").style.display="block";
   hide($("authError")); hide($("authOk"));
+  $("authMain").style.display="block";
+  $("forgotBox").style.display="none";
+  $("resetBox").style.display="none";
+}
+function showForgot(){
+  $("authMain").style.display="none";
+  $("resetBox").style.display="none";
+  $("forgotBox").style.display="block";
+  hide($("authError")); hide($("authOk"));
+}
+function showResetForm(){
+  $("authMain").style.display="none";
+  $("forgotBox").style.display="none";
+  $("resetBox").style.display="block";
+  hide($("authError")); hide($("authOk"));
+  show($("authOk"), "✅ Lien confirmé. Choisis ton nouveau mot de passe ci-dessous.");
 }
 
 /* ---------- Auth ---------- */
@@ -747,6 +1357,8 @@ function setAuthMode(mode){
 }
 $("tabSignin").addEventListener("click", function(){ setAuthMode("signin"); });
 $("tabSignup").addEventListener("click", function(){ setAuthMode("signup"); });
+$("forgotLink").addEventListener("click", showForgot);
+$("backToLogin1").addEventListener("click", showAuth);
 
 $("authForm").addEventListener("submit", async function(ev){
   ev.preventDefault();
@@ -764,8 +1376,6 @@ $("authForm").addEventListener("submit", async function(ev){
       result=await supabaseClient.auth.signUp({ email:email, password:password, options:{ data:{ username:username } } });
       if(result.error) throw result.error;
       var user=result.data && result.data.user;
-      /* La confirmation e-mail est désactivée : la session doit arriver tout de suite.
-         Si elle n'arrive pas, on tente une connexion immédiate. */
       if(!result.data.session && user){
         var login=await supabaseClient.auth.signInWithPassword({ email:email, password:password });
         if(login.error) throw login.error;
@@ -790,75 +1400,130 @@ $("authForm").addEventListener("submit", async function(ev){
     btn.disabled=false; btn.textContent = authMode==="signup" ? "Créer mon compte" : "Se connecter";
   }
 });
+
+$("forgotForm").addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  hide($("authError")); hide($("authOk"));
+  var email=$("forgotEmail").value.trim();
+  var btn=$("forgotSubmit");
+  btn.disabled=true; btn.textContent="Envoi…";
+  try{
+    var res=await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: SITE_URL });
+    if(res.error) throw res.error;
+    show($("authOk"), "✅ E-mail envoyé ! Ouvre le lien reçu par e-mail pour choisir un nouveau mot de passe. Pense à vérifier tes spams.");
+  }catch(err){
+    show($("authError"), friendlyError(err));
+  }finally{
+    btn.disabled=false; btn.textContent="Envoyer le lien de réinitialisation";
+  }
+});
+
+$("resetForm").addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  hide($("authError")); hide($("authOk"));
+  var p1=$("newPassword").value, p2=$("newPassword2").value;
+  if(p1.length<6){ show($("authError"), "Le mot de passe doit faire au moins 6 caractères."); return; }
+  if(p1!==p2){ show($("authError"), "Les deux mots de passe ne correspondent pas."); return; }
+  var btn=$("resetSubmit");
+  btn.disabled=true; btn.textContent="Enregistrement…";
+  try{
+    var res=await supabaseClient.auth.updateUser({ password:p1 });
+    if(res.error) throw res.error;
+    show($("authOk"), "✅ Ton mot de passe a été changé. Tu peux maintenant te connecter avec ton nouveau mot de passe.");
+    $("resetBox").style.display="none";
+    $("authMain").style.display="block";
+    setAuthMode("signin");
+  }catch(err){
+    show($("authError"), friendlyError(err));
+  }finally{
+    btn.disabled=false; btn.textContent="Enregistrer le nouveau mot de passe";
+  }
+});
+
 async function signOut(){
   await supabaseClient.auth.signOut();
-  currentUser=null; allRows=[]; friends=[]; todayRowId=null;
-  todayVals={steps:0,pushups:0,squats:0,abs:0,running_km:0,sessions:0};
+  currentUser=null; allRows=[]; exLogs=[]; friends=[]; friendships=[]; myGroups=[]; groupMembers=[]; customQuests=[]; selectedRowId=null;
+  selectedDate=todayStr();
+  selectedVals={steps:0,pushups:0,squats:0,abs:0,running_km:0,sessions:0};
   showAuth();
 }
 $("signOutBtn").addEventListener("click", signOut);
 $("signOutBtn2").addEventListener("click", signOut);
 supabaseClient.auth.onAuthStateChange(function(event, session){
   if(event==="SIGNED_OUT"){ showAuth(); }
+  if(event==="PASSWORD_RECOVERY"){
+    showAuth();
+    showResetForm();
+  }
+  if(event==="SIGNED_IN" && session && session.user && !$("appView").offsetParent){
+    /* Après un clic sur le lien de réinitialisation, Supabase ouvre une session de récupération :
+       on laisse l'écran "Nouveau mot de passe" s'afficher, on ne bascule pas vers l'app. */
+  }
 });
 
-/* ---------- Saisie ---------- */
-function addToToday(key, amount){
-  todayVals[key]=Math.round((Number(todayVals[key]||0)+amount)*10)/10;
+/* ---------- Saisie (avec date) ---------- */
+function addToSelected(key, amount){
+  selectedVals[key]=Math.round((Number(selectedVals[key]||0)+amount)*10)/10;
   setDirty(true);
-  renderToday(); renderStats(); renderProfile(); refreshCode();
+  renderToday(); renderStats(); renderProfile(); renderQuestsUI();
 }
-async function saveToday(){
+async function saveSelected(){
   if(!currentUser) return;
+  if(selectedDate>todayStr()){ var fb0=$("addFeedback"); fb0.textContent="⚠️ Tu ne peux pas enregistrer une date dans le futur. Choisis aujourd'hui ou une date passée."; fb0.className="feedback err"; return; }
   var btn=$("saveTodayBtn");
   btn.disabled=true; btn.textContent="Enregistrement…";
   var fb=$("addFeedback");
   try{
-    var payload={ user_id:currentUser.id, entry_date:todayStr(), steps:Math.round(todayVals.steps), pushups:Math.round(todayVals.pushups), squats:Math.round(todayVals.squats), abs:Math.round(todayVals.abs), running_km:Number(todayVals.running_km)||0, sessions:Math.round(todayVals.sessions) };
+    var payload={ user_id:currentUser.id, entry_date:selectedDate, steps:Math.round(selectedVals.steps), pushups:Math.round(selectedVals.pushups), squats:Math.round(selectedVals.squats), abs:Math.round(selectedVals.abs), running_km:Number(selectedVals.running_km)||0, sessions:Math.round(selectedVals.sessions) };
     var res=await supabaseClient.from("daily_stats").upsert(payload, {onConflict:"user_id,entry_date"}).select().single();
     if(res.error) throw res.error;
-    todayRowId=res.data.id;
+    selectedRowId=res.data.id;
     await loadMyData();
     renderAll();
-    fb.textContent="✅ Enregistré et synchronisé : tes stats sont les mêmes sur téléphone et PC.";
+    fb.textContent="✅ Enregistré et synchronisé pour le "+fmtDateFr(selectedDate)+" : tes stats sont les mêmes sur téléphone et PC.";
     fb.className="feedback";
   }catch(err){
     fb.textContent="⚠️ "+friendlyError(err);
     fb.className="feedback err";
   }finally{
-    btn.disabled=false; btn.textContent="💾 Enregistrer aujourd'hui dans Supabase";
+    btn.disabled=false; btn.textContent="💾 Enregistrer dans Supabase";
   }
 }
-$("saveTodayBtn").addEventListener("click", saveToday);
-$("fDate").value=todayStr();
+$("saveTodayBtn").addEventListener("click", saveSelected);
+$("entryDate").value=todayStr();
+$("entryDate").max=todayStr();
+$("entryDate").addEventListener("change", function(){
+  var v=$("entryDate").value;
+  if(!v) return;
+  if(v>todayStr()){ $("addFeedback").textContent="⚠️ Cette date est dans le futur. Choisis aujourd'hui ou une date passée."; $("addFeedback").className="feedback err"; }
+  selectedDate=v;
+  loadSelectedDay();
+});
 $("addForm").addEventListener("submit", function(ev){
   ev.preventDefault();
   var type=$("fType").value;
   var value=parseFloat($("fValue").value);
-  var date=$("fDate").value||todayStr();
   var fb=$("addFeedback");
   if(isNaN(value)||value<=0){ fb.textContent="Entre une quantité supérieure à 0."; fb.className="feedback err"; return; }
-  if(date===todayStr()){
-    addToToday(type, value);
-    fb.textContent="✅ Ajouté : "+fmtVal(type,value)+" — appuie sur Enregistrer pour synchroniser.";
-  }else{
-    fb.textContent="Pour l'instant, la saisie rapide concerne aujourd'hui. Pour un autre jour, modifie la date après avoir enregistré aujourd'hui.";
-  }
+  if(selectedDate>todayStr()){ fb.textContent="⚠️ Choisis d'abord aujourd'hui ou une date passée."; fb.className="feedback err"; return; }
+  addToSelected(type, value);
+  fb.textContent="✅ Ajouté : "+fmtVal(type,value)+" pour le "+fmtDateFr(selectedDate)+" — appuie sur Enregistrer pour synchroniser.";
   fb.className="feedback";
   $("fValue").value="";
 });
 document.querySelectorAll("[data-quick]").forEach(function(chip){
   chip.addEventListener("click", function(){
+    if(selectedDate>todayStr()){ var fb=$("addFeedback"); fb.textContent="⚠️ Choisis d'abord aujourd'hui ou une date passée."; fb.className="feedback err"; return; }
     var parts=chip.getAttribute("data-quick").split(":");
     var key=parts[0], amount=Number(parts[1]);
-    addToToday(key, amount);
-    var fb=$("addFeedback");
-    fb.textContent="✅ Ajouté : "+fmtVal(key,amount)+" — appuie sur Enregistrer pour synchroniser.";
-    fb.className="feedback";
+    addToSelected(key, amount);
+    var fb2=$("addFeedback");
+    fb2.textContent="✅ Ajouté : "+fmtVal(key,amount)+" pour le "+fmtDateFr(selectedDate)+" — appuie sur Enregistrer pour synchroniser.";
+    fb2.className="feedback";
   });
 });
 
-/* ---------- Profil : pseudo + code ---------- */
+/* ---------- Profil : pseudo ---------- */
 $("saveNameBtn").addEventListener("click", async function(){
   var name=$("nameInput").value.trim();
   if(!name){ alert("Choisis un pseudo."); return; }
@@ -867,44 +1532,101 @@ $("saveNameBtn").addEventListener("click", async function(){
     var res=await supabaseClient.from("profiles").upsert({id:currentUser.id, username:name}, {onConflict:"id"});
     if(res.error) throw res.error;
     myUsername=name;
-    await loadFriends();
+    await loadFriendsData();
     renderAll();
   }catch(err){ alert(friendlyError(err)); }
   finally{ btn.disabled=false; btn.textContent="Enregistrer le pseudo"; }
 });
-$("copyBtn").addEventListener("click", function(){
-  var ta=$("myCode"), fb=$("copyFeedback");
-  function done(){ fb.textContent="✅ Code copié ! Envoie-le à tes amis, ils n'ont plus qu'à le coller dans l'onglet Comparer."; fb.className="feedback"; }
-  function fallback(){
-    ta.select(); ta.setSelectionRange(0, ta.value.length);
-    var ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
-    fb.textContent= ok ? "✅ Code copié ! Envoie-le à tes amis." : "Le code est sélectionné : fais Copier (Ctrl+C ou appui long) pour l'envoyer à tes amis.";
-    fb.className="feedback";
-  }
-  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(ta.value).then(done, fallback); }
-  else fallback();
-});
-$("goCompareBtn").addEventListener("click", function(){ goTo("comparer"); });
 
-/* ---------- Comparer par code ---------- */
-$("compareBtn").addEventListener("click", function(){
-  hide($("cmpError")); hide($("cmpOk"));
+/* ---------- Amis : recherche ---------- */
+$("friendSearchBtn").addEventListener("click", searchFriends);
+$("friendSearch").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); searchFriends(); } });
+
+/* ---------- Groupes : création ---------- */
+$("groupForm").addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  var name=$("groupName").value.trim();
+  var fb=$("groupFeedback");
+  if(!name){ fb.textContent="Donne un nom à ton groupe."; fb.className="feedback err"; return; }
   try{
-    var friend=decodeCode($("friendCode").value);
-    var friendStats={ totals:friend.totals, averages:friend.averages, records:friend.records, totalReps:friend.totalReps, activeDays:friend.activeDays, currentStreak:friend.currentStreak, bestStreak:friend.bestStreak };
-    var ok=$("cmpOk");
-    ok.textContent="✅ Code valide ! Comparaison avec "+friend.name+"."; ok.classList.add("show");
-    renderComparison(friend.name, friendStats);
-  }catch(err){ showCmpError(err.message); }
+    var ins=await supabaseClient.from("groups").insert({name:name, owner_id:currentUser.id}).select().single();
+    if(ins.error) throw ins.error;
+    var mem=await supabaseClient.from("group_members").insert({group_id:ins.data.id, user_id:currentUser.id});
+    if(mem.error) throw mem.error;
+    await loadGroupsData();
+    renderGroupsUI();
+    $("groupName").value="";
+    fb.textContent="✅ Groupe « "+name+" » créé ! Ajoute tes amis depuis sa page.";
+    fb.className="feedback";
+    openGroupId=ins.data.id;
+    renderGroupDetail();
+  }catch(err){ fb.textContent="⚠️ "+friendlyError(err); fb.className="feedback err"; }
 });
-$("demoBtn").addEventListener("click", function(){
-  $("friendCode").value=demoCode();
-  $("compareBtn").click();
+
+/* ---------- Exercices : recherche + enregistrement ---------- */
+$("exSearch").addEventListener("input", renderExercisesUI);
+$("exMuscle").addEventListener("change", renderExercisesUI);
+$("exName").addEventListener("input", function(){
+  var ex=findExercise($("exName").value);
+  if(ex) selectExercise(ex.name);
 });
-$("clearCmpBtn").addEventListener("click", function(){
-  $("friendCode").value="";
-  hide($("cmpError")); hide($("cmpOk"));
-  $("cmpResult").innerHTML="";
+$("exDate").value=todayStr();
+$("exDate").max=todayStr();
+$("exLogForm").addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  var name=$("exName").value.trim();
+  var weight=parseFloat($("exWeight").value);
+  var reps=parseInt($("exReps").value, 10);
+  var sets=parseInt($("exSets").value, 10);
+  var date=$("exDate").value||todayStr();
+  var fb=$("exFeedback");
+  if(!name){ fb.textContent="Choisis un exercice."; fb.className="feedback err"; return; }
+  if(isNaN(reps)||reps<=0||isNaN(sets)||sets<=0){ fb.textContent="Indique le nombre de répétitions et de séries."; fb.className="feedback err"; return; }
+  if(date>todayStr()){ fb.textContent="⚠️ Tu ne peux pas enregistrer une date dans le futur."; fb.className="feedback err"; return; }
+  if(isNaN(weight)||weight<0) weight=0;
+  var ex=findExercise(name);
+  var muscle= ex ? ex.muscle : "Autre";
+  var btn=this.querySelector('button[type="submit"]');
+  btn.disabled=true; btn.textContent="Enregistrement…";
+  try{
+    var ins=await supabaseClient.from("exercise_logs").insert({user_id:currentUser.id, exercise_name:name, muscle_group:muscle, weight_kg:weight, reps:reps, sets:sets, entry_date:date});
+    if(ins.error) throw ins.error;
+    await loadExLogs();
+    renderExercisesUI(); renderStats(); renderQuestsUI();
+    var wTxt = weight>0 ? fmt(weight,true)+" kg"+(ex && ex.perHand ? " par main" : "")+" × " : "";
+    fb.textContent="✅ Enregistré : "+name+" — "+wTxt+fmt(reps)+" reps × "+fmt(sets)+" séries, le "+fmtDateFr(date)+".";
+    fb.className="feedback";
+    $("exReps").value=""; $("exSets").value=""; $("exWeight").value="";
+  }catch(err){ fb.textContent="⚠️ "+friendlyError(err); fb.className="feedback err"; }
+  finally{ btn.disabled=false; btn.textContent="💾 Enregistrer l'exercice"; }
+});
+
+/* ---------- Quêtes : création d'objectif ---------- */
+$("qMetric").addEventListener("change", function(){
+  $("qExField").hidden = $("qMetric").value!=="ex_reps";
+});
+$("qDeadline").value=dstr(addDays(new Date(),7));
+$("questForm").addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  var metric=$("qMetric").value;
+  var target=parseFloat($("qTarget").value);
+  var deadline=$("qDeadline").value;
+  var title=$("qTitle").value.trim();
+  var exName=$("qExercise").value.trim();
+  var fb=$("questFeedback");
+  if(isNaN(target)||target<=0){ fb.textContent="Indique un objectif supérieur à 0."; fb.className="feedback err"; return; }
+  if(!deadline){ fb.textContent="Choisis une date limite."; fb.className="feedback err"; return; }
+  if(metric==="ex_reps" && !exName){ fb.textContent="Indique l'exercice pour cet objectif."; fb.className="feedback err"; return; }
+  if(!title) title = metric==="ex_reps" ? (fmt(target)+" répétitions de "+exName+" avant le "+fmtDateFr(deadline)) : (fmt(target)+" "+metricLabel(metric).toLowerCase()+" avant le "+fmtDateFr(deadline));
+  try{
+    var ins=await supabaseClient.from("user_quests").insert({user_id:currentUser.id, title:title, metric:metric, target:target, deadline:deadline, exercise_name: metric==="ex_reps" ? exName : null});
+    if(ins.error) throw ins.error;
+    await loadCustomQuests();
+    renderQuestsUI();
+    fb.textContent="✅ Objectif créé : "+title;
+    fb.className="feedback";
+    $("qTarget").value=""; $("qTitle").value=""; $("qExercise").value="";
+  }catch(err){ fb.textContent="⚠️ "+friendlyError(err); fb.className="feedback err"; }
 });
 
 /* ---------- Navigation ---------- */
